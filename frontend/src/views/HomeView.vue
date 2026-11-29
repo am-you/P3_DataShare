@@ -10,14 +10,11 @@ const showUpload = ref(false)
 
 function logout() {
   auth.logout()
-  router.push('/login')
+  router.push('/')
 }
 
+// Am.Yo : US07 — jamais de redirection login pour l'upload
 function openUpload() {
-  if (!auth.isAuthenticated) {
-    router.push('/login')
-    return
-  }
   showUpload.value = true
 }
 </script>
@@ -25,11 +22,30 @@ function openUpload() {
 <template>
   <main>
     <header>
-      <button v-if="auth.isAuthenticated" type="button" @click="logout">Déconnexion</button>
-      <RouterLink v-else to="/login">Se connecter</RouterLink>
+      <template v-if="auth.isAuthenticated">
+        <RouterLink to="/files">Mes fichiers</RouterLink>
+        <button type="button" @click="logout">Déconnexion</button>
+      </template>
+      <template v-else>
+        <RouterLink to="/login">Se connecter</RouterLink>
+        <RouterLink to="/register">Créer un compte</RouterLink>
+      </template>
     </header>
+
     <h1>Tu veux partager un fichier ?</h1>
-    <button type="button" @click="openUpload">Ajouter un fichier</button>
+    <p class="lead">
+      Tu peux envoyer un fichier
+      <strong>sans compte</strong>
+      : tu reçois un lien de téléchargement. Connecte-toi seulement si tu veux un historique et des
+      tags.
+    </p>
+
+    <div class="cta">
+      <button type="button" class="primary" @click="openUpload">
+        {{ auth.isAuthenticated ? 'Ajouter un fichier' : 'Partager un fichier (sans compte)' }}
+      </button>
+    </div>
+
     <UploadModal v-model:open="showUpload" />
   </main>
 </template>
@@ -38,6 +54,19 @@ function openUpload() {
 header {
   display: flex;
   justify-content: flex-end;
+  gap: 0.75rem;
+  align-items: center;
   margin-bottom: 2rem;
+}
+.lead {
+  max-width: 36rem;
+  color: #333;
+}
+.cta {
+  margin-top: 1.5rem;
+}
+.primary {
+  font-size: 1.05rem;
+  padding: 0.6rem 1rem;
 }
 </style>

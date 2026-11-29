@@ -1,0 +1,9 @@
+URL: http://127.0.0.1:4173/
+Preset: desktop
+Performance: 100
+FCP ms: 327
+LCP ms: 330
+TBT ms: 0
+CLS: 0
+Speed Index ms: 327
+HTML report: docs/lighthouse-home.report.html

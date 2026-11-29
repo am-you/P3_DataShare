@@ -128,6 +128,11 @@ public class StoredFile {
         return purgedAt;
     }
 
+    // Am.Yo : marque le fichier comme purgé après expiration (US10)
+    public void markPurged(Instant when) {
+        this.purgedAt = when;
+    }
+
     public Set<String> getTags() {
         return tags;
     }

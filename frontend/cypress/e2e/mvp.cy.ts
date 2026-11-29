@@ -1,0 +1,22 @@
+describe('DataShare MVP — parcours critiques', () => {
+  it('affiche l’accueil et le CTA upload anonyme', () => {
+    cy.visit('/')
+    cy.contains('h1', 'Tu veux partager un fichier ?')
+    cy.contains('button', /Partager un fichier|Ajouter un fichier/).click()
+    cy.contains('Ajouter un fichier')
+    cy.contains(/sans compte|anonyme|Extensions interdites/i)
+  })
+
+  it('ouvre les pages inscription et connexion', () => {
+    cy.visit('/')
+    cy.contains('a', 'Créer un compte').click()
+    cy.url().should('include', '/register')
+    cy.contains('a', /déjà un compte/i).click()
+    cy.url().should('include', '/login')
+  })
+
+  it('affiche une erreur pour un lien de téléchargement invalide', () => {
+    cy.visit('/d/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx')
+    cy.contains(/introuvable|expiré|erreur|invalide|Gone|404|410/i, { timeout: 10000 })
+  })
+})
