@@ -13,3 +13,6 @@ LOCAL_*.md
 
 # Am.Yo : captures démo locales (à ajouter au PDF/slides plus tard)
 docs/screenshots/
+
+# Exports nommés pour zip OC (copies locales)
+docs/Youssfi_Amine_*.pdf
