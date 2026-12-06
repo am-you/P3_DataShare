@@ -222,4 +222,21 @@ label {
   word-break: break-all;
   font-size: 0.9rem;
 }
+
+@media (max-width: 640px) {
+  .backdrop {
+    padding: 0.5rem;
+    align-items: end;
+  }
+  .modal {
+    width: 100%;
+    max-height: min(92dvh, 100%);
+    overflow: auto;
+    border-radius: 0.75rem 0.75rem 0 0;
+    padding: 1rem;
+  }
+  .modal button {
+    width: 100%;
+  }
+}
 </style>

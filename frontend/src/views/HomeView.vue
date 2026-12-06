@@ -54,6 +54,7 @@ function openUpload() {
 header {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
   margin-bottom: 2rem;
@@ -68,5 +69,23 @@ header {
 .primary {
   font-size: 1.05rem;
   padding: 0.6rem 1rem;
+}
+
+@media (max-width: 640px) {
+  header {
+    justify-content: stretch;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+  header a,
+  header button {
+    display: block;
+    text-align: center;
+    padding: 0.55rem 0.75rem;
+  }
+  .cta .primary {
+    width: 100%;
+  }
 }
 </style>

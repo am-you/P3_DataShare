@@ -72,4 +72,14 @@ label {
 .error {
   color: #b00020;
 }
+
+@media (max-width: 640px) {
+  .auth {
+    margin: 1.25rem auto;
+    max-width: none;
+  }
+  button[type='submit'] {
+    width: 100%;
+  }
+}
 </style>

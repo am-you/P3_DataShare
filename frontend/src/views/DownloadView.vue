@@ -135,4 +135,14 @@ label {
 .error {
   color: #b00020;
 }
+
+@media (max-width: 640px) {
+  .download {
+    margin: 1.25rem auto;
+    max-width: none;
+  }
+  .download button {
+    width: 100%;
+  }
+}
 </style>

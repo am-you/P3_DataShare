@@ -6,3 +6,10 @@ target/
 dist/
 coverage/
 .DS_Store
+
+# Am.Yo : notes d'install / parcours US locales (machine perso, hors dépôt)
+LOCAL_MAC_INSTALL_AND_US_TESTS.md
+LOCAL_*.md
+
+# Am.Yo : captures démo locales (à ajouter au PDF/slides plus tard)
+docs/screenshots/

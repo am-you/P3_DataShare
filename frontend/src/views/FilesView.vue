@@ -283,4 +283,46 @@ header {
   padding: 0.1rem 0.5rem;
   font-size: 0.8rem;
 }
+
+@media (max-width: 640px) {
+  header {
+    justify-content: stretch;
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .actions a,
+  .actions button {
+    text-align: center;
+    padding: 0.55rem 0.75rem;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    flex: 1 1 auto;
+    min-width: 30%;
+  }
+  .tag-filter {
+    max-width: none;
+  }
+  .list li {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .row-actions {
+    flex-wrap: wrap;
+  }
+  .row-actions button {
+    flex: 1 1 auto;
+  }
+  .confirm {
+    inset: auto 0.75rem 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: none;
+  }
+}
 </style>
