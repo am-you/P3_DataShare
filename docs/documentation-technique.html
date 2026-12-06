@@ -19,6 +19,7 @@
   img.shot { max-width: 42%; height: auto; border: 1px solid #e2e8f0; border-radius: 8px; margin: 0.4rem; }
   .shots { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }
   ul { padding-left: 1.2rem; }
+  .note { color: #475569; font-size: 0.92rem; }
 </style>
 </head>
 <body>
@@ -31,10 +32,32 @@
     Dépôt : <a href="https://github.com/am-you/P3_DataShare">https://github.com/am-you/P3_DataShare</a><br />
     Date : décembre 2026
   </p>
-  <p>Ce document regroupe l’architecture, les choix technologiques, le modèle de données, la documentation d’API, la sécurité, la qualité / tests / maintenance, l’installation, l’UX responsive et l’utilisation de l’IA.</p>
+  <p>Ce document regroupe l’architecture, les choix technologiques, le modèle de données, la documentation d’API, la sécurité, la qualité / tests / maintenance, l’installation, l’UX responsive, l’utilisation de l’IA et les limites assumées.</p>
 </section>
 
-<h2>1. Architecture de l’application</h2>
+<h2>1. Contexte fonctionnel</h2>
+<p><strong>Problème :</strong> envoyer un fichier rapidement, sans friction, tout en permettant un suivi pour les utilisateurs inscrits.</p>
+<p><strong>Solution DataShare :</strong></p>
+<ul>
+  <li>Lien public de téléchargement</li>
+  <li>Compte optionnel → historique, tags, gestion</li>
+  <li>Expiration automatique + purge</li>
+</ul>
+<p><strong>Rôle :</strong> développer et piloter la solution de bout en bout (conception → code → tests → doc → démo).</p>
+
+<h2>2. Périmètre — User Stories</h2>
+<table>
+  <tr><th>MVP</th><th>Options livrées</th></tr>
+  <tr><td><strong>US01</strong> Upload connecté</td><td><strong>US07</strong> Upload anonyme</td></tr>
+  <tr><td><strong>US02</strong> Téléchargement lien</td><td><strong>US08</strong> Tags</td></tr>
+  <tr><td><strong>US03</strong> Inscription</td><td><strong>US09</strong> Mot de passe fichier</td></tr>
+  <tr><td><strong>US04</strong> Connexion JWT</td><td><strong>US10</strong> Purge quotidienne</td></tr>
+  <tr><td><strong>US05</strong> Historique</td><td></td></tr>
+  <tr><td><strong>US06</strong> Suppression</td><td></td></tr>
+</table>
+<p>Produit <strong>complet US01–US10</strong>, démontrable (y compris cas d’échec : fichier vide, <code>.exe</code> → 415, mauvais mdp → 401, token invalide, fichier expiré → 410).</p>
+
+<h2>3. Architecture de l’application</h2>
 <p>Le navigateur (Vue 3) appelle uniquement l’API Spring Boot. Le backend accède à PostgreSQL et au stockage disque local. L’authentification repose sur un filtre JWT Spring Security.</p>
 <pre>
 Navigateur (Vue 3 + Pinia)
@@ -53,102 +76,113 @@ Controllers REST  →  Services  →  Repositories JPA
 </pre>
 <p>Découpage <strong>controller / service / repository</strong>. Les contrôleurs exposent des DTO, jamais les entités JPA. Interfaces : <code>StorageService</code> (impl. locale, évolutive vers S3).</p>
 
-<h2>2. Choix technologiques justifiés</h2>
+<h2>4. Choix technologiques justifiés</h2>
 <table>
-  <tr><th>Élément</th><th>Choix</th><th>Alternatives</th><th>Pourquoi</th></tr>
-  <tr><td>Backend</td><td>Spring Boot 4 / Java 21</td><td>.NET, NestJS</td><td>Maîtrise P2, JWT, multipart, streaming</td></tr>
-  <tr><td>Frontend</td><td>Vue 3 + Vite + TypeScript</td><td>Angular, React</td><td>Léger, perf, DX</td></tr>
-  <tr><td>BDD</td><td>PostgreSQL 16 + Flyway</td><td>MongoDB, ddl-auto</td><td>Relationnel + schéma versionné</td></tr>
-  <tr><td>Auth</td><td>JWT HS256 + BCrypt</td><td>Session, OAuth2</td><td>API sans état ; US03/US04</td></tr>
-  <tr><td>Fichiers</td><td>Disque local</td><td>S3</td><td>Démo simple ; interface prête pour S3</td></tr>
-  <tr><td>Tests</td><td>JUnit, Mockito, Testcontainers, JaCoCo, Cypress</td><td>Jest seul</td><td>Seuil couverture ≥ 70 % + E2E</td></tr>
+  <tr><th>Couche</th><th>Choix</th><th>Pourquoi</th></tr>
+  <tr><td>Backend</td><td>Spring Boot 4 / Java 21</td><td>Maîtrise P2, JWT, multipart, streaming</td></tr>
+  <tr><td>Frontend</td><td>Vue 3 + Vite + TypeScript</td><td>Léger, perf, composants clairs</td></tr>
+  <tr><td>BDD</td><td>PostgreSQL 16 + Flyway</td><td>Relationnel, schéma versionné</td></tr>
+  <tr><td>Auth</td><td>JWT HS256 + BCrypt</td><td>API sans état, mots de passe hashés (US03/US04)</td></tr>
+  <tr><td>Fichiers</td><td>Disque local + <code>StorageService</code></td><td>Démo simple, évolutif vers S3</td></tr>
+  <tr><td>Qualité</td><td>JUnit, Mockito, Testcontainers, JaCoCo, Cypress, k6, Lighthouse</td><td>Seuils OC (≥ 70 % couverture) + E2E + preuves</td></tr>
 </table>
+<p>Alternatives écartées : Angular (plus lourd), MongoDB (moins adapté au relationnel), OAuth (hors MVP). Vitest est présent en starter front ; Trivy non exécuté (voir § Limites).</p>
 
-<h2>3. Modèle de données</h2>
+<h2>5. Modèle de données</h2>
 <ul>
-  <li><strong>users</strong> — id, email (unique), password_hash, created_at</li>
-  <li><strong>files</strong> — métadonnées, storage_key, download_token (unique), password_hash nullable, expires_at, owner_id nullable (US07), purged_at</li>
-  <li><strong>file_tags</strong> — (file_id, label), max 30 car., unique par fichier (US08)</li>
+  <li><strong>User</strong> — email unique, <code>password_hash</code>, dates</li>
+  <li><strong>File</strong> — nom, mime, taille, <code>storage_key</code>, <code>download_token</code>, <code>password_hash?</code>, <code>expires_at</code>, <code>owner_id?</code>, <code>purged_at?</code></li>
+  <li><strong>file_tags</strong> — labels (max 30 car.), uniques par fichier (US08)</li>
 </ul>
-<p>Contrainte : expiration entre 1 et 7 jours. Détail SQL : <code>backend/src/main/resources/db/migration/V1__init.sql</code>.</p>
+<p><strong>Règles clés :</strong> <code>owner_id</code> nullable → upload anonyme (US07) ; expiration entre 1 et 7 jours ; token de téléchargement unique.</p>
+<p>Détail : <code>docs/conception.md</code> + <code>backend/src/main/resources/db/migration/V1__init.sql</code>.</p>
 
-<h2>4. Documentation d’API</h2>
+<h2>6. Documentation d’API</h2>
 <p>Spécification OpenAPI : <code>docs/openapi.yaml</code>.</p>
 <table>
   <tr><th>Méthode</th><th>Route</th><th>Accès</th><th>US</th></tr>
   <tr><td>POST</td><td>/api/auth/register</td><td>public</td><td>US03</td></tr>
   <tr><td>POST</td><td>/api/auth/login</td><td>public</td><td>US04</td></tr>
   <tr><td>POST</td><td>/api/files</td><td>JWT optionnel (anonyme OK)</td><td>US01 / US07</td></tr>
-  <tr><td>GET</td><td>/api/files</td><td>JWT</td><td>US05</td></tr>
+  <tr><td>GET</td><td>/api/files?status=&amp;tag=</td><td>JWT</td><td>US05 (+ US08 filtre)</td></tr>
   <tr><td>DELETE</td><td>/api/files/{id}</td><td>JWT propriétaire</td><td>US06</td></tr>
   <tr><td>GET/POST</td><td>/api/download/{token}</td><td>public</td><td>US02 / US09</td></tr>
 </table>
-<p>Erreurs homogènes <code>{ status, error, message, timestamp }</code> via <code>GlobalExceptionHandler</code>.</p>
+<p>Erreurs homogènes <code>{ status, error, message, timestamp }</code> via <code>GlobalExceptionHandler</code> (400, 401, 404, 409, 410, 413, 415…).</p>
 
-<h2>5. Sécurité et gestion des accès</h2>
+<h2>7. Sécurité et gestion des accès</h2>
 <ul>
-  <li>Mots de passe comptes et fichiers : BCrypt</li>
-  <li>JWT secret dans <code>backend/.env</code> (gitignored)</li>
-  <li>Upload : max 1 Go ; extensions dangereuses → 415</li>
-  <li>Mot de passe download dans le corps POST, jamais l’URL</li>
-  <li>Suppression d’autrui → 404</li>
-  <li>XSS : échappement Vue (<code>{{ }}</code>), pas de <code>v-html</code></li>
-  <li><code>npm audit --omit=dev</code> : 0 vulnérabilité runtime (voir <code>docs/npm-audit.txt</code>)</li>
+  <li>Mots de passe comptes et fichiers : <strong>BCrypt</strong></li>
+  <li>Session API : <strong>JWT</strong> (secret dans <code>backend/.env</code>, hors git)</li>
+  <li>Upload : max <strong>1 Go</strong> ; extensions dangereuses → 415</li>
+  <li>Download protégé : mot de passe dans le <strong>corps POST</strong>, jamais l’URL</li>
+  <li>Suppression d’autrui → <strong>404</strong> (pas de fuite d’existence)</li>
+  <li>XSS : échappement Vue (<code>{{ }}</code>), pas de <code>v-html</code> — CSP non ajoutée (MVP)</li>
+  <li><code>npm audit --omit=dev</code> : <strong>0</strong> vulnérabilité runtime (<code>docs/npm-audit.txt</code>)</li>
 </ul>
 <p>Référence : <code>SECURITY.md</code>.</p>
 
-<h2>6. Qualité, tests et maintenance</h2>
-<h3>Tests</h3>
-<ul>
-  <li>Backend : JUnit 5, Mockito, Testcontainers — couverture JaCoCo <strong>~94 %</strong> (seuil ≥ 70 %)</li>
-  <li>E2E : Cypress (<code>frontend/cypress/e2e/mvp.cy.ts</code>)</li>
-  <li>Perf : k6 sur <code>/actuator/health</code> (p95 ≈ 13 ms)</li>
-  <li>Front : Lighthouse Performance 100 (desktop preview)</li>
-</ul>
-<p>Preuves : <code>docs/jacoco-coverage.png</code>, <code>docs/k6-health-summary.txt</code>, <code>docs/lighthouse-summary.txt</code>.</p>
+<h2>8. Qualité, tests et maintenance</h2>
+<table>
+  <tr><th>Indicateur</th><th>Résultat</th></tr>
+  <tr><td>JaCoCo (instructions)</td><td><strong>~94 %</strong> (≥ 70 %)</td></tr>
+  <tr><td>Tests back</td><td>JUnit + Mockito + Testcontainers</td></tr>
+  <tr><td>E2E</td><td>Cypress (<code>mvp.cy.ts</code>)</td></tr>
+  <tr><td>Perf API</td><td>k6 health — p95 ~13 ms</td></tr>
+  <tr><td>Front Lighthouse</td><td>Performance <strong>100</strong> (desktop)</td></tr>
+  <tr><td>npm audit runtime</td><td><strong>0</strong> vulnérabilité</td></tr>
+  <tr><td>Vitest front</td><td>Starter présent — non enrichi (voir Limites)</td></tr>
+</table>
+<p>Preuves : <code>docs/jacoco-coverage.png</code>, <code>docs/k6-health-summary.txt</code>, <code>docs/lighthouse-summary.txt</code>, <code>docs/npm-audit.txt</code>.</p>
 <p>Détail : <code>TESTING.md</code>, <code>PERF.md</code>, <code>MAINTENANCE.md</code>.</p>
+<p><strong>Maintenance :</strong> procédure deps, restart, purge US10, risques <code>npm audit fix --force</code> — voir <code>MAINTENANCE.md</code>.</p>
 
-<h3>Maintenance</h3>
-<p>Procédure deps, restart, purge US10, risques <code>npm audit fix --force</code> : voir <code>MAINTENANCE.md</code>.</p>
-
-<h2>7. Processus d’installation et d’exécution</h2>
+<h2>9. Processus d’installation et d’exécution</h2>
 <pre>
 cp backend/.env.example backend/.env   # DB_PASSWORD + JWT_SECRET
 ./scripts/setup-db.sh
 cd backend && ./mvnw spring-boot:run   # :8080
 cd frontend && npm install && npm run dev  # :5173
 </pre>
-<p>Voir aussi le <code>README.md</code> à la racine du dépôt.</p>
+<p>Front <code>:5173</code> · API <code>:8080</code>. Voir aussi le <code>README.md</code> à la racine du dépôt.</p>
 
-<h2>8. UX et responsive</h2>
-<p>Breakpoint ~640px : navigation empilée, CTA pleine largeur, modal d’upload adaptée mobile — pertinent pour ouvrir un lien de partage sur téléphone.</p>
+<h2>10. UX et responsive</h2>
+<ul>
+  <li>Breakpoint ~<strong>640px</strong></li>
+  <li>Nav empilée, CTA pleine largeur</li>
+  <li>Modal upload adaptée (bas d’écran)</li>
+  <li>Même parcours anonyme lisible sur petit écran</li>
+</ul>
+<p>Implémentation : <code>frontend/src/assets/base-responsive.css</code> + media queries des vues. Captures : <code>docs/screenshots/</code>.</p>
 <div class="shots">
-  <img class="shot" src="screenshots/01-home-desktop.png" alt="Accueil desktop" />
   <img class="shot" src="screenshots/02-home-mobile.png" alt="Accueil mobile" />
   <img class="shot" src="screenshots/03-upload-modal-mobile.png" alt="Modal upload mobile" />
 </div>
 
-<h2>9. Utilisation de l’IA dans le développement</h2>
-<h3>Exemple cadrant — US05 Historique des fichiers</h3>
-<p><strong>Délégué au copilote</strong></p>
+<h2>11. Utilisation de l’IA — US05 Historique des fichiers</h2>
+<h3>Ce qui a été délégué au copilote</h3>
 <ul>
-  <li>Squelette back : FileController.list → FileService.listMine → FileSummary</li>
-  <li>Filtrage GET /api/files?status=…&amp;tag=…</li>
-  <li>Vue FilesView.vue (filtres + tag)</li>
+  <li>Squelette back : <code>FileController.list</code> → <code>FileService.listMine</code> → <code>FileSummary</code></li>
+  <li>Filtrage <code>GET /api/files?status=all|active|expired&amp;tag=…</code></li>
+  <li>Vue <code>FilesView.vue</code> (filtres Tous / Actifs / Expiré + tag)</li>
   <li>Génération des tests</li>
 </ul>
-<p><strong>Piloté et revu</strong></p>
+<h3>Ce qui a été piloté et revu</h3>
 <ul>
-  <li>Prompts cadrés par la spec US05 et les maquettes Figma</li>
-  <li>JWT obligatoire et isolation des données (un user ne voit que ses fichiers)</li>
-  <li>Périmètre : uploads anonymes exclus ; suppression renvoyée à l’US06</li>
-  <li>Corrections du code généré (statut expiré, cas limites)</li>
+  <li>Prompts cadrés par la spec.</li>
+  <li>JWT obligatoire + isolation : chaque utilisateur ne voit que <strong>ses</strong> fichiers</li>
+  <li>Périmètre : uploads anonymes exclus · suppression renvoyée à l’<strong>US06</strong></li>
+  <li>Corrections du code généré (ex. statut expiré, cas limites)</li>
 </ul>
-<p><strong>Résultat</strong> : gain de temps — endpoint livré, testé et documenté (OpenAPI).</p>
-<p>Principe général : l’IA accélère l’implémentation ; le développeur décide, revoit, teste et assume les commits.</p>
+<p><strong>Résultat :</strong> gain de temps — endpoint livré, testé et documenté (OpenAPI).</p>
 
-<h2>10. Périmètre fonctionnel (US01–US10)</h2>
-<p>MVP US01–US06 et options US07–US10 sont implémentées et démontrables (upload, download, auth, historique, suppression, anonyme, tags, mdp fichier, purge).</p>
+<h2>12. Limites, suite &amp; pistes</h2>
+<ul>
+  <li>Accessibilité partielle · pas de CSP / rate limit</li>
+  <li><strong>Trivy</strong> : non fait — <code>npm audit</code> + décisions <code>SECURITY.md</code> suffisent pour le rendu ; Trivy = piste si un scan d’image Docker est exigé</li>
+  <li><strong>Vitest enrichi</strong> : non priorisé — couverture exigée surtout <strong>backend ≥ 70 %</strong> (JaCoCo ~94 %) + Cypress E2E ; Vitest starter présent, à enrichir en suite</li>
+</ul>
+<p><strong>Pistes :</strong> durcissement prod · S3 / OAuth · Vitest UI · Trivy.</p>
 
 </body>
 </html>
