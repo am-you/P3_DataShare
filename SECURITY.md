@@ -45,7 +45,7 @@ npm audit
 - Scan antivirus des binaires uploadés  
 - WAF / rate limiting (à prévoir en durcissement)
 
-## Actions recommandées avant soutenance
+## Actions recommandées
 
 1. `npm audit` + corriger le possible sans casser le build  
 2. Vérifier que `.env` n’est pas dans git (`git status`)  
