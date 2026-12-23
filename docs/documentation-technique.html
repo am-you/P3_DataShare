@@ -76,7 +76,7 @@ Controllers → Services → JPA / disque
   <tr><td>Fichiers</td><td>Disque local</td><td>Simple pour la démo</td></tr>
   <tr><td>Qualité</td><td>JUnit, JaCoCo, Cypress, k6, Lighthouse</td><td>Seuils OC</td></tr>
 </table>
-<p>Vitest : accueil et page <code>/donnees</code>. Trivy non fait : pas d’image Docker de l’API, seulement Postgres.</p>
+<p>Vitest : accueil, page <code>/donnees</code> et type de fichier. Trivy non fait : pas d’image Docker de l’API, seulement Postgres.</p>
 
 <h2>5. Modèle de données</h2>
 <ul>
@@ -84,6 +84,7 @@ Controllers → Services → JPA / disque
   <li><strong>files</strong> — nom, taille, token, expiration, owner optionnel</li>
   <li><strong>file_tags</strong> — labels (connecté)</li>
 </ul>
+<p>Purge (03:00) : le fichier est effacé du disque. Envoi anonyme : la ligne est supprimée aussi. Compte : elle reste pour l’historique (US05) et l’utilisateur peut l’effacer.</p>
 <p>Détail : <code>docs/conception.md</code> et migration Flyway.</p>
 
 <h2>6. API</h2>
@@ -110,7 +111,8 @@ Controllers → Services → JPA / disque
   <li>Mdp download dans le corps POST</li>
   <li>Suppression d’autrui → 404</li>
   <li>Type MIME stocké : toujours <code>application/octet-stream</code> (le type du navigateur n’est pas repris)</li>
-  <li>Page <code>/donnees</code> : texte simple pour l’utilisateur. Base légale : exécution du service demandé (compte + partage). Durée 7 jours, export JSON, suppression du compte</li>
+  <li>Page <code>/donnees</code> : texte simple pour l’utilisateur (pourquoi, durée, historique, export JSON, suppression du compte). Base légale, non affichée sur la page : exécution du service demandé</li>
+  <li>Police servie par l’application : aucun appel aux serveurs de Google</li>
   <li>npm audit : <strong>0</strong> vulnérabilité (<code>docs/npm-audit.txt</code>)</li>
 </ul>
 <p>Voir <code>SECURITY.md</code>.</p>
@@ -118,11 +120,12 @@ Controllers → Services → JPA / disque
 <h2>8. Qualité et tests</h2>
 <table>
   <tr><th>Indicateur</th><th>Résultat</th></tr>
-  <tr><td>JaCoCo</td><td>93 % (2621/2811, ≥ 70 % ; le build échoue sous 70 %)</td></tr>
-  <tr><td>JUnit</td><td>61 tests, 0 échec (2026-12-23)</td></tr>
+  <tr><td>JaCoCo</td><td>94 % (2675/2843, ≥ 70 % ; le build échoue sous 70 %)</td></tr>
+  <tr><td>JUnit</td><td>69 tests, 0 échec (2026-12-23)</td></tr>
   <tr><td>E2E</td><td>Cypress 8/8 le 2026-12-23 (titre + smoke + métier)</td></tr>
   <tr><td>k6</td><td>health + GET /api/files + upload — p95 bas</td></tr>
   <tr><td>Lighthouse</td><td>Performance 100 · accessibilité 100 sur accueil, connexion, inscription (desktop, 2026-12-23)</td></tr>
+  <tr><td>axe</td><td>0 violation sur 13 états d’écran, fenêtres comprises (2026-12-23)</td></tr>
   <tr><td>npm audit</td><td>0</td></tr>
 </table>
 <p>Preuves dans <code>docs/</code>. Détail : <code>TESTING.md</code>, <code>PERF.md</code>, <code>MAINTENANCE.md</code>.</p>
@@ -140,7 +143,7 @@ cd frontend && npm install && npm run dev
 <ul>
   <li>UI alignée maquette Figma (dégradé, header, cloud upload)</li>
   <li>Responsive ~640 px</li>
-  <li>Mon espace : sidebar / drawer, « Accéder + », supprimer compte</li>
+  <li>Mon espace : ouvert sur les fichiers actifs, sidebar / drawer, « Accéder + », supprimer compte</li>
   <li>Lien « Données » en bas des écrans</li>
 </ul>
 
@@ -152,10 +155,10 @@ cd frontend && npm install && npm run dev
 
 <h2>12. Limites et pistes</h2>
 <ul>
-  <li>Accessibilité : erreurs annoncées, contraste corrigé, Lighthouse a11y 100 sur 3 écrans. Pas de piège de focus dans la modale d’upload</li>
+  <li>Accessibilité : erreurs annoncées, contraste corrigé, focus gardé dans les fenêtres, Échap pour fermer. Contrôles automatiques seulement, pas de test avec un lecteur d’écran</li>
   <li>Pas de CSP / rate limit</li>
   <li>Pas d’antivirus à l’upload (contrôle extension + contenu seulement)</li>
-  <li>Trivy non fait (pas d’image Docker de l’API) · Vitest : accueil + <code>/donnees</code></li>
+  <li>Trivy non fait (pas d’image Docker de l’API) · Vitest encore léger (4 tests)</li>
 </ul>
 <p><strong>Pistes :</strong> antivirus à l’upload · S3 · OAuth · CSP / rate limit · Trivy · Vitest.</p>
 

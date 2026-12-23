@@ -7,7 +7,15 @@ Accueil / : 100
 Connexion /login : 100
 Inscription /register : 100
 
-Reports:
+Contrôle complémentaire avec axe-core 4.14.1 (moteur de Lighthouse), 2026-12-23,
+fait après les dernières corrections de contraste et de focus.
+Lancé une fois dans Cypress, règles par défaut : 0 violation sur chaque écran.
+Accueil, connexion, inscription, /donnees, lien invalide, téléchargement (avant et après),
+Mon espace (vide et avec fichier), fenêtre d'upload (anonyme, connectée, succès),
+confirmation de suppression d'un fichier.
+Non contrôlés : menu mobile, confirmation de suppression du compte.
+
+Reports (Lighthouse):
 docs/lighthouse-a11y-home.report.html
 docs/lighthouse-a11y-login.report.html
 docs/lighthouse-a11y-register.report.html

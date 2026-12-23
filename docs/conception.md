@@ -93,6 +93,7 @@ Quelques choix :
 - Le `download_token` fait 32 caractères aléatoires (`SecureRandom` en base64url) pour qu'on ne puisse pas le deviner. Le lien de la maquette (`datashare.fr/UhDyr`) est trop court pour ça.
 - Le mot de passe d'un fichier est stocké en BCrypt et l'API ne le renvoie jamais.
 - L'expiration va de 1 à 7 jours, 7 par défaut.
+- À la purge (03:00), le fichier est toujours effacé du disque. Pour un envoi anonyme, la ligne `files` est supprimée aussi. Pour un compte, elle reste avec `purged_at`, car l'US05 demande un historique des fichiers expirés. L'utilisateur peut l'effacer avec « Supprimer ».
 - Sur le disque, le fichier est enregistré sous un nom aléatoire (`storage_key`), pas sous son nom d'origine.
 
 ## 4. Contrat d'interface
@@ -123,10 +124,10 @@ Toutes les erreurs ont le même format `{ status, error, message, timestamp }`, 
 
 | Écran | Route front | Contenu |
 |---|---|---|
-| Accueil | `/` | « Tu veux partager un fichier ? » et le bouton cloud d'upload. Lien « Données » en bas. |
+| Accueil | `/` | « Vous voulez partager un fichier ? » (la maquette tutoie, l'application vouvoie partout) et le bouton cloud d'upload. Lien « Données » en bas. |
 | Connexion | `/login` | Email, mot de passe, lien « Créer un compte », bouton « Connexion ». |
 | Création de compte | `/register` | Email, mot de passe, vérification, lien « J'ai déjà un compte ». |
 | Ajouter un fichier | modale | Fichier (« Changer »), mdp optionnel, expiration, « Téléverser ». Puis lien + « Copier le lien ». |
-| Mon espace | `/files` | Sidebar « Mes fichiers » + « Supprimer mon compte ». Onglets Tous / Actifs / Expiré. « Supprimer » et « Accéder + ». |
+| Mon espace | `/files` | Sidebar « Mes fichiers » + « Supprimer mon compte ». Onglets Tous / Actifs / Expiré, ouverts sur Actifs. « Supprimer » et « Accéder + ». |
 | Données | `/donnees` | Texte simple : pourquoi on garde l’email et les fichiers, 7 jours max, téléchargement de ses infos, suppression du compte. |
-| Télécharger un fichier | `/d/:token` | Nom, taille, expiration, mdp si besoin, « Télécharger ». |
+| Télécharger un fichier | `/d/:token` | Nom, type (déduit de l'extension), taille, expiration, mdp si besoin, « Télécharger ». |

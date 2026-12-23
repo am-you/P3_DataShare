@@ -33,9 +33,10 @@ Seuils locaux : health/files p95 < 1 s ; upload petit fichier p95 < 2 s ; erreur
 
 | Métrique | Budget | Mesure |
 |----------|--------|--------|
-| Bundle JS (gzip) | < ~300 Ko | ~66 Ko |
+| Bundle JS (gzip) | < ~300 Ko | ~70 Ko |
 | Lighthouse Perf (desktop) | ≥ 80 | **100** — `docs/lighthouse-summary.txt` |
 | Lighthouse a11y (desktop) | — | **100** accueil, connexion, inscription — `docs/lighthouse-a11y-summary.txt` |
+| axe (13 états d’écran, fenêtres comprises) | 0 violation | **0** — `docs/lighthouse-a11y-summary.txt` |
 
 ```bash
 cd frontend && npm run build && npm run preview

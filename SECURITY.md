@@ -33,6 +33,8 @@ npm audit
 | Suppression d’autrui | HTTP 404 | Ne pas confirmer l’existence |
 | Mot de passe download | Corps POST | Pas dans l’URL / logs |
 | Compte | `GET` et `DELETE /api/account` | Export JSON, puis efface fichiers + user |
+| Après expiration | Fichier effacé du disque à 03:00 | Envoi anonyme : tout est supprimé. Compte : nom, taille et dates restent dans l’historique, effaçables par l’utilisateur |
+| Police | Servie par l’application (`@fontsource/outfit`) | Aucun appel aux serveurs de Google |
 | Infos utilisateur | Page `/donnees` | Pourquoi on traite les données, durée, export, suppression |
 | Secrets | `.env` gitignored | `.env.example` seulement |
 

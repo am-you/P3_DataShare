@@ -34,7 +34,7 @@ cd frontend && npm install && npm run dev
 
 1. Créer une branche `chore/deps-…`  
 2. Mettre à jour un périmètre à la fois (front **ou** back)  
-3. Lancer `./mvnw test` et `npm test` / Cypress smoke  
+3. Lancer `./mvnw test` et `npm run test:unit` / Cypress smoke  
 4. Relire `npm audit` / notes de release  
 5. Commit conventional : `chore(deps): …`
 
@@ -46,7 +46,7 @@ cd frontend && npm install && npm run dev
 
 ## Purge & stockage
 
-- Cron US10 : tous les jours à 03:00 — fichiers expirés retirés du disque, `purged_at` renseigné  
+- Cron US10 : tous les jours à 03:00 — fichiers expirés retirés du disque. Compte : `purged_at` renseigné. Anonyme : ligne supprimée  
 - Répertoire : `STORAGE_PATH` (défaut `./data/uploads`) — sauvegarder si besoin avant wipe Docker  
 - Suppression de compte (`DELETE /api/account`) : efface les fichiers disque du user puis le user en base  
 
@@ -57,7 +57,7 @@ cd frontend && npm install && npm run dev
 
 Une stack Grafana / Prometheus n’est pas livrée. C’est une piste à expliquer à l’oral.
 
-En prod réelle : `management.endpoint.health.show-details: when_authorized` et restreindre `/actuator/**`.
+En prod réelle : restreindre `/actuator/**` (voir aussi « Configuration sensible »).
 
 ## Configuration sensible
 

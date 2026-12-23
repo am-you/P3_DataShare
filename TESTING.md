@@ -6,7 +6,7 @@ Couvrir US01–US10 avec :
 
 - tests unitaires backend (JUnit 5 + Mockito)
 - un test de contexte Spring + Testcontainers (PostgreSQL 16)
-- tests unitaires front (Vitest : accueil + page `/donnees`)
+- tests unitaires front (Vitest : accueil, page `/donnees`, type de fichier affiché)
 - E2E Cypress (2–3 scénarios critiques)
 
 **Seuil couverture backend : 70 %** (JaCoCo). `./mvnw test` échoue si le ratio d’instructions passe sous 70 %. Capture : `docs/jacoco-coverage.png`.
@@ -15,7 +15,8 @@ Couvrir US01–US10 avec :
 
 | US / sujet | Critère |
 |----|---------|
-| US03 | Inscription refuse un email déjà pris |
+| US03 | Inscription refuse un email déjà pris ; messages de validation en français quelle que soit la langue du navigateur |
+| US10 | Purge : fichier effacé du disque ; ligne supprimée si anonyme, gardée si compte |
 | US04 | Mauvais mdp → erreur ; succès → JWT (+ email) |
 | US01 | Fichier vide / extension interdite / contenu dangereux → refus |
 | Double extension | Ex. `doc.pdf.exe` → 415 |
@@ -44,7 +45,7 @@ cd frontend
 npm run test:unit
 ```
 
-Note : Vitest couvre l’accueil et `/donnees`. Priorité : JaCoCo back + Cypress.
+Note : Vitest couvre l’accueil, `/donnees` et le type de fichier affiché (4 tests). Priorité : JaCoCo back + Cypress.
 
 ### Frontend — E2E
 
@@ -61,7 +62,7 @@ cd frontend && npx cypress run --e2e --config baseUrl=http://localhost:5173
 
 ### Smoke (`cypress/e2e/mvp.cy.ts`)
 
-2. Accueil + CTA upload anonyme  
+2. Accueil + CTA upload anonyme, Échap ferme la fenêtre et rend le focus  
 3. Se connecter → Créer un compte → retour login  
 4. `/d/:token` invalide → erreur  
 
@@ -82,7 +83,7 @@ Dernière run locale (2026-12-23) : **8/8** OK.
 
 ## Couverture
 
-Dernière mesure (2026-12-23) : **93 %** instructions JaCoCo (2621/2811, ≥ 70 % OK). 61 tests, 0 échec. `./mvnw test` échoue sous 70 %. Capture : `docs/jacoco-coverage.png`.
+Dernière mesure (2026-12-23) : **94 %** instructions JaCoCo (2675/2843, ≥ 70 % OK). 69 tests, 0 échec. `./mvnw test` échoue sous 70 %. Capture : `docs/jacoco-coverage.png`.
 
 ## Clone / secrets
 
