@@ -2,10 +2,14 @@ package fr.datashare.common;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 // Am.Yo : traduit les exceptions métier en JSON d'erreur
 @RestControllerAdvice
@@ -17,12 +21,22 @@ public class GlobalExceptionHandler {
         if (ex instanceof MethodArgumentNotValidException manv) {
             message = manv.getBindingResult().getFieldErrors().stream()
                     .findFirst()
-                    .map(err -> err.getField() + " : " + err.getDefaultMessage())
+                    .map(FieldError::getDefaultMessage)
                     .orElse("Données invalides");
         } else {
             message = ex.getMessage();
         }
         return ResponseEntity.badRequest().body(ApiError.of(400, "Bad Request", message));
+    }
+
+    // Am.Yo : JSON illisible, valeur du mauvais type (ex. expirationDays=abc) ou fichier absent
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class,
+            MissingServletRequestPartException.class})
+    public ResponseEntity<ApiError> unreadable(Exception ex) {
+        return ResponseEntity.badRequest()
+                .body(ApiError.of(400, "Bad Request", "Requête invalide. Vérifiez les valeurs envoyées."));
     }
 
     @ExceptionHandler(UnauthorizedException.class)

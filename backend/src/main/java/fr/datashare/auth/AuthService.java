@@ -5,6 +5,7 @@ import fr.datashare.auth.dto.LoginResponse;
 import fr.datashare.auth.dto.RegisterRequest;
 import fr.datashare.auth.dto.UserResponse;
 import fr.datashare.common.ConflictException;
+import fr.datashare.common.PasswordLimit;
 import fr.datashare.common.UnauthorizedException;
 import fr.datashare.user.User;
 import fr.datashare.user.UserRepository;
@@ -31,6 +32,7 @@ public class AuthService {
 
     @Transactional
     public UserResponse register(RegisterRequest request) {
+        PasswordLimit.check(request.password());
         String email = request.email().trim().toLowerCase();
         if (userRepository.existsByEmail(email)) {
             throw new ConflictException("Email déjà utilisé");
