@@ -2,6 +2,7 @@ package fr.datashare.file;
 
 import fr.datashare.common.BadRequestException;
 import fr.datashare.common.NotFoundException;
+import fr.datashare.common.PasswordLimit;
 import fr.datashare.common.PayloadTooLargeException;
 import fr.datashare.common.UnsupportedMediaException;
 import fr.datashare.file.dto.FileSummary;
@@ -96,6 +97,9 @@ public class FileService {
         if (password != null && !password.isBlank() && password.length() < 6) {
             throw new BadRequestException("Le mot de passe du fichier doit faire au moins 6 caractères");
         }
+        if (password != null) {
+            PasswordLimit.check(password);
+        }
 
         // Am.Yo : tags réservés aux comptes (US08) ; owner nul = anonyme (US07)
         Set<String> normalizedTags = normalizeTags(tags, owner != null);
@@ -154,8 +158,8 @@ public class FileService {
     // Am.Yo : suppression physique + métadonnées, 404 si pas propriétaire (US06)
     @Transactional
     public void deleteMine(User owner, UUID fileId) {
+        // Am.Yo : un fichier déjà purgé reste supprimable, pour effacer sa ligne d'historique
         StoredFile stored = storedFileRepository.findById(fileId)
-                .filter(file -> file.getPurgedAt() == null)
                 .filter(file -> Objects.equals(file.getOwnerId(), owner.getId()))
                 .orElseThrow(() -> new NotFoundException("Fichier introuvable"));
 
@@ -163,14 +167,19 @@ public class FileService {
         storedFileRepository.delete(stored);
     }
 
-    // Am.Yo : purge quotidienne des fichiers expirés — disque + purged_at (US10)
+    // Am.Yo : purge quotidienne (US10). Anonyme : tout est supprimé.
+    // Avec compte : le fichier part du disque, la ligne reste pour l'historique (US05)
     @Transactional
     public int purgeExpired() {
         Instant now = Instant.now();
         List<StoredFile> expired = storedFileRepository.findByExpiresAtBeforeAndPurgedAtIsNull(now);
         for (StoredFile stored : expired) {
             storageService.delete(stored.getStorageKey());
-            stored.markPurged(now);
+            if (stored.getOwnerId() == null) {
+                storedFileRepository.delete(stored);
+            } else {
+                stored.markPurged(now);
+            }
         }
         fileMetrics.purged(expired.size());
         return expired.size();
@@ -200,7 +209,8 @@ public class FileService {
                 file.getExpiresAt(),
                 expired ? "EXPIRED" : "ACTIVE",
                 file.isProtected(),
-                frontUrl + "/d/" + file.getDownloadToken(),
+                // Am.Yo : pas de lien mort dans l'historique
+                expired ? null : frontUrl + "/d/" + file.getDownloadToken(),
                 List.copyOf(file.getTags()));
     }
 

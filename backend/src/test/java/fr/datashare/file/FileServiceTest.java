@@ -202,7 +202,10 @@ class FileServiceTest {
         assertThat(fileService.listMine(owner, "active", null)).hasSize(1)
                 .first().extracting(s -> s.name()).isEqualTo("a.txt");
         assertThat(fileService.listMine(owner, "expired", null)).hasSize(1)
-                .first().extracting(s -> s.status()).isEqualTo("EXPIRED");
+                .first().satisfies(s -> {
+                    assertThat(s.status()).isEqualTo("EXPIRED");
+                    assertThat(s.downloadUrl()).isNull();
+                });
         assertThat(fileService.listMine(owner, "all", "cours")).hasSize(1);
         assertThat(fileService.listMine(owner, null, null)).hasSize(2);
     }
@@ -248,6 +251,39 @@ class FileServiceTest {
         verify(storageService).delete(expired.getStorageKey());
         assertThat(expired.getPurgedAt()).isNotNull();
         assertThat(expired.isExpired()).isTrue();
+        verify(storedFileRepository, never()).delete(any());
+    }
+
+    @Test
+    void purgeExpired_removesAnonymousRow() {
+        StoredFile expired = stored(null, "anon.txt", Instant.now().minusSeconds(60), null, List.of());
+        when(storedFileRepository.findByExpiresAtBeforeAndPurgedAtIsNull(any())).thenReturn(List.of(expired));
+
+        assertThat(fileService.purgeExpired()).isEqualTo(1);
+
+        verify(storageService).delete(expired.getStorageKey());
+        verify(storedFileRepository).delete(expired);
+    }
+
+    @Test
+    void deleteMine_removesPurgedRow() {
+        UUID id = UUID.randomUUID();
+        StoredFile purged = stored(
+                owner.getId(), "old.txt", Instant.now().minusSeconds(60), Instant.now(), List.of());
+        when(storedFileRepository.findById(id)).thenReturn(Optional.of(purged));
+
+        fileService.deleteMine(owner, id);
+
+        verify(storedFileRepository).delete(purged);
+    }
+
+    @Test
+    void upload_rejectsTooLongFilePassword() {
+        MockMultipartFile file = new MockMultipartFile("file", "note.txt", "text/plain", "hello".getBytes());
+
+        assertThatThrownBy(() -> fileService.upload(null, file, "a".repeat(73), 7, List.of()))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("trop long");
     }
 
     private StoredFile stored(
