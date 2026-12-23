@@ -41,6 +41,11 @@ async function downloadExport() {
           du serveur lors du nettoyage de la nuit.
         </p>
         <p>
+          Si vous avez un compte, le nom, la taille et les dates du fichier restent visibles dans
+          votre historique, jusqu’à ce que vous les supprimiez. Pour un envoi sans compte, tout est
+          effacé.
+        </p>
+        <p>
           Pas de publicité. Nous ne revendons pas vos données. Vous restez connecté seulement tant
           que l’onglet est ouvert. Nous n’utilisons pas de cookie pour vous suivre.
         </p>
@@ -83,6 +88,10 @@ p {
   margin: 0;
   color: var(--ds-ink-soft);
   font-size: 0.95rem;
+}
+
+p a {
+  text-decoration: underline;
 }
 
 .back {
