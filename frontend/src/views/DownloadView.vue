@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import AppHeader from '@/components/AppHeader.vue'
 import AppLegalLink from '@/components/AppLegalLink.vue'
 import DsCallout from '@/components/DsCallout.vue'
+import { fileTypeLabel } from '@/utils/fileType'
 
 type DownloadInfo = {
   name: string
@@ -139,7 +140,7 @@ function readMessage(err: unknown, fallback: string): string {
             <span class="file-ico" aria-hidden="true">📄</span>
             <div class="file-meta">
               <strong>{{ shortName(info.name) }}</strong>
-              <span>{{ formatSize(info.sizeBytes) }}</span>
+              <span>Type : {{ fileTypeLabel(info.name) }} · {{ formatSize(info.sizeBytes) }}</span>
             </div>
           </div>
 
