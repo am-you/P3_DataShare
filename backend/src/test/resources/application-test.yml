@@ -1,0 +1,10 @@
+# Am.Yo : profil test uniquement. Se fusionne avec application.yml.
+# Permet ./mvnw test sur un clone sans backend/.env.
+spring:
+  datasource:
+    password: test-only-not-a-real-password
+
+datashare:
+  jwt:
+    secret: test-only-jwt-secret-32chars-min
+    expiration-seconds: 3600
