@@ -22,7 +22,7 @@ public class CurrentUserService {
 
     public User requireCurrentUser() {
         return findCurrentUser()
-                .orElseThrow(() -> new UnauthorizedException("JWT absent, invalide ou expiré"));
+                .orElseThrow(() -> new UnauthorizedException("Connectez-vous pour continuer."));
     }
 
     // Am.Yo : vide pour l'upload anonyme (US07)

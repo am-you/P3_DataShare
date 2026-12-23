@@ -53,7 +53,7 @@ public class SecurityConfig {
                     response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                     String body = "{\"status\":401,\"error\":\"Unauthorized\","
-                            + "\"message\":\"JWT absent, invalide ou expiré\","
+                            + "\"message\":\"Connectez-vous pour continuer.\","
                             + "\"timestamp\":\"" + Instant.now() + "\"}";
                     response.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
                 }));
