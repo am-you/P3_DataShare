@@ -34,7 +34,8 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
-Health : `curl -s http://localhost:8080/actuator/health`
+Health : `curl -s http://localhost:8080/actuator/health`  
+Monitoring (Kuma / Prometheus) : voir [MAINTENANCE.md](MAINTENANCE.md#monitoring-prod-like-simple) · `docker-compose.monitoring.yml`
 
 ## User Stories
 
@@ -48,12 +49,15 @@ Health : `curl -s http://localhost:8080/actuator/health`
 | Fichier | Contenu |
 |---------|---------|
 | [docs/conception.md](docs/conception.md) | Architecture & choix techniques |
+| [docs/documentation-technique.html](docs/documentation-technique.html) | Doc technique livrable |
 | [docs/openapi.yaml](docs/openapi.yaml) | API OpenAPI |
-| [TESTING.md](TESTING.md) | Stratégie de tests |
-| [SECURITY.md](SECURITY.md) | Sécurité |
+| [TESTING.md](TESTING.md) | Tests |
+| [SECURITY.md](SECURITY.md) | Sécurité (extensions, contenu, données) |
 | [PERF.md](PERF.md) | Performance |
-| [MAINTENANCE.md](MAINTENANCE.md) | Maintenance / MCO |
-| [docs/presentation/](docs/presentation/) | Support de soutenance |
+| [MAINTENANCE.md](MAINTENANCE.md) | Maintenance + monitoring Actuator / Kuma / Prometheus |
+| [docs/presentation/](docs/presentation/) | Soutenance |
+
+Page utilisateur : `/donnees` (infos simples sur les données).
 
 ## Tests
 

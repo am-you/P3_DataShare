@@ -9,6 +9,7 @@ tags:
   - name: auth
   - name: files
   - name: download
+  - name: account
 
 paths:
   # Am.Yo : US03, création de compte publique
@@ -83,7 +84,9 @@ paths:
                 file:
                   type: string
                   format: binary
-                  description: 1 Go maximum, extensions exécutables refusées
+                  description: >
+                    Max 1 Go. Extensions dangereuses refusées (y compris double extension).
+                    Contrôle contenu (magic bytes) côté serveur.
                 password:
                   type: string
                   minLength: 6
@@ -117,11 +120,13 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
         '415':
-          description: Extension interdite
+          description: Extension ou contenu refusé
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+      # Am.Yo : JWT optionnel — anonyme OK (US07)
+      security: []
 
     # Am.Yo : US05, historique des fichiers du propriétaire seulement
     get:
@@ -135,6 +140,12 @@ paths:
             type: string
             enum: [all, active, expired]
             default: all
+        - name: tag
+          in: query
+          required: false
+          schema:
+            type: string
+            maxLength: 30
       responses:
         '200':
           description: Fichiers de l'utilisateur connecté, du plus récent au plus ancien
@@ -170,6 +181,20 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
+
+  # Am.Yo : suppression de compte + fichiers du propriétaire
+  /api/account:
+    delete:
+      tags: [account]
+      summary: Supprimer mon compte
+      description: >
+        Efface les fichiers disque du propriétaire puis le compte (CASCADE SQL).
+        Irreversible. JWT obligatoire.
+      responses:
+        '204':
+          description: Compte et fichiers supprimés
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   # Am.Yo : US02, lien public, métadonnées puis téléchargement
   /api/download/{token}:
@@ -288,12 +313,17 @@ components:
 
     LoginResponse:
       type: object
+      required: [token, expiresIn, email]
       properties:
         token:
           type: string
         expiresIn:
           type: integer
           description: Durée de validité en secondes
+        email:
+          type: string
+          format: email
+          description: Email du compte (affichage Mon espace)
 
     UserResponse:
       type: object

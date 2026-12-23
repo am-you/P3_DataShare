@@ -13,7 +13,7 @@ Faite à partir des spécifications (US01 à US10), du modèle de doc technique 
 | Stockage | Disque local (volume Docker) | AWS S3 | Gratuit et facile à montrer en soutenance. Je passe par une interface `StorageService` pour pouvoir brancher S3 plus tard. |
 | Authentification | JWT HS256 (jjwt) + BCrypt | Session, OAuth2 | Demandé par US03/US04, et l'API reste sans état. |
 | Tests | JUnit 5, Mockito, Testcontainers, JaCoCo, Vitest, Vue Test Utils, Cypress | Jest | Il faut 70 % de couverture minimum et 2 ou 3 scénarios E2E. Vitest reprend la config de Vite. |
-| Qualité / sécurité / perf | npm audit, Trivy, k6, Lighthouse | OWASP Dependency-Check | Demandés pour SECURITY.md et PERF.md. |
+| Qualité / sécurité / perf | npm audit, k6, Lighthouse ; Trivy (optionnel / non exécuté) | OWASP Dependency-Check | Demandés pour SECURITY.md et PERF.md. |
 | Outils | Git + GitHub, Docker Compose, Maven, npm | GitLab | Dépôt public avec des commits conventionnels. |
 
 ## 2. Architecture
@@ -26,8 +26,8 @@ flowchart LR
 
   subgraph Serveur["Back Spring Boot (port 8080)"]
     SEC["Filtre JWT<br/>Spring Security"]
-    CTRL["Contrôleurs REST<br/>/api/auth, /api/files, /api/download"]
-    SVC["Services<br/>Auth, File, Download, Purge"]
+    CTRL["Contrôleurs REST<br/>/api/auth, /api/files, /api/download, /api/account"]
+    SVC["Services<br/>Auth, File, Download, Account, Purge"]
     REPO["Repositories JPA"]
     STO["StorageService<br/>disque local"]
     CRON["Tâche planifiée<br/>purge quotidienne"]
@@ -102,10 +102,11 @@ Le détail est dans [`docs/openapi.yaml`](openapi.yaml).
 | Méthode | Route | Accès | US | Réponse |
 |---|---|---|---|---|
 | POST | `/api/auth/register` | public | US03 | 201, 400 si email invalide ou mot de passe < 8, 409 si email déjà pris |
-| POST | `/api/auth/login` | public | US04 | 200 `{ token, expiresIn }`, 401 si identifiants faux |
-| POST | `/api/files` | JWT | US01 | 201 `{ id, downloadUrl, expiresAt }`, 400, 413 si > 1 Go, 415 si extension interdite |
+| POST | `/api/auth/login` | public | US04 | 200 `{ token, expiresIn, email }`, 401 si identifiants faux |
+| POST | `/api/files` | JWT optionnel | US01 / US07 | 201 `{ id, downloadUrl, expiresAt }`, 400, 413 si > 1 Go, 415 si extension ou contenu refusé |
 | GET | `/api/files?status=all\|active\|expired` | JWT | US05 | 200, fichiers de l'utilisateur connecté |
 | DELETE | `/api/files/{id}` | JWT (propriétaire) | US06 | 204, 404 si inconnu ou fichier d'un autre |
+| DELETE | `/api/account` | JWT | — | 204, supprime le compte et ses fichiers |
 | GET | `/api/download/{token}` | public | US02 | 200 infos du fichier, 404 lien invalide, 410 expiré |
 | POST | `/api/download/{token}` | public | US02 | 200 le fichier, 401 mauvais mot de passe, 404, 410 |
 
@@ -113,15 +114,18 @@ Le mot de passe d'un fichier protégé part dans le corps d'un POST et pas dans 
 
 Si quelqu'un essaie de supprimer le fichier d'un autre, il reçoit un 404 et pas un 403, pour ne pas lui confirmer que le fichier existe.
 
+À l'upload, on refuse les extensions dangereuses (y compris en double, ex. `photo.jpg.exe`) et on vérifie le début du fichier (magic bytes) pour bloquer un exécutable ou un script renommé. Ce n'est pas un antivirus : c'est une piste d'amélioration.
+
 Toutes les erreurs ont le même format `{ status, error, message, timestamp }`, ce qui permet au front d'afficher le message directement.
 
 ## 5. Écrans
 
 | Écran | Route front | Contenu |
 |---|---|---|
-| Accueil | `/` | « Tu veux partager un fichier ? » et le bouton d'upload. Si on n'est pas connecté, on est renvoyé vers `/login`. |
+| Accueil | `/` | « Tu veux partager un fichier ? » et le bouton cloud d'upload. Lien « Données » en bas. |
 | Connexion | `/login` | Email, mot de passe, lien « Créer un compte », bouton « Connexion ». |
-| Création de compte | `/register` | Email, mot de passe, vérification du mot de passe, lien « J'ai déjà un compte ». |
-| Ajouter un fichier | modale sur `/` | Fichier (bouton « Changer »), mot de passe optionnel, expiration de 1 à 7 jours, « Téléverser ». Erreur « La taille des fichiers est limitée à 1 Go ». Une fois envoyé : le lien et « Copier le lien ». |
-| Mon espace | `/files` | « Mes fichiers » avec les onglets Tous / Actifs / Expiré. Cadenas sur les fichiers protégés, boutons « Supprimer » et « Accéder ». Pour un fichier expiré : « Ce fichier a expiré, il n'est plus stocké chez nous ». En haut : « Ajouter des fichiers » et « Déconnexion ». |
-| Télécharger un fichier | `/d/:token` | Nom, taille, « Ce fichier expirera dans N jours », mot de passe si besoin, « Télécharger ». Message d'erreur si le lien a expiré. |
+| Création de compte | `/register` | Email, mot de passe, vérification, lien « J'ai déjà un compte ». |
+| Ajouter un fichier | modale | Fichier (« Changer »), mdp optionnel, expiration, « Téléverser ». Puis lien + « Copier le lien ». |
+| Mon espace | `/files` | Sidebar « Mes fichiers » + « Supprimer mon compte ». Onglets Tous / Actifs / Expiré. « Supprimer » et « Accéder + ». |
+| Données | `/donnees` | Texte simple : pourquoi on traite les données, durée max 7 jours, session, droit de supprimer le compte. |
+| Télécharger un fichier | `/d/:token` | Nom, taille, expiration, mdp si besoin, « Télécharger ». |

@@ -2,26 +2,29 @@
 
 ## Objectif
 
-Couvrir le MVP (US01–US06) et les options livrées (US07–US10) avec :
+Couvrir US01–US10 avec :
 
 - tests unitaires backend (JUnit 5 + Mockito)
 - un test de contexte Spring + Testcontainers (PostgreSQL 16)
-- tests unitaires front (Vitest)
-- scénarios E2E Cypress (au moins 2–3 critiques)
+- tests unitaires front (Vitest — starter, peu enrichi)
+- E2E Cypress (2–3 scénarios critiques)
 
-**Seuil de couverture backend cible : 70 %** (JaCoCo). Joindre une capture du rapport `target/site/jacoco/index.html` au rendu.
+**Seuil couverture backend : 70 %** (JaCoCo). Capture : `docs/jacoco-coverage.png`.
 
-## Critères d’acceptation (résumé)
+## Critères (résumé)
 
-| US | Critère testé |
-|----|----------------|
+| US / sujet | Critère |
+|----|---------|
 | US03 | Inscription refuse un email déjà pris |
-| US04 | Login refuse un mauvais mot de passe ; succès → JWT |
-| US01 | Upload connecté refuse fichier vide / extension interdite |
+| US04 | Mauvais mdp → erreur ; succès → JWT (+ email) |
+| US01 | Fichier vide / extension interdite / contenu dangereux → refus |
+| Double extension | Ex. `doc.pdf.exe` → 415 |
+| Contenu | Ex. octets MZ nommés `.pdf` → 415 |
 | US07 | Upload anonyme sans propriétaire |
-| US08 | Tags refusés en anonyme ; acceptés connecté |
-| US02 | (E2E / manuel) page `/d/:token` |
-| US05–US06 | (E2E / manuel) historique + suppression avec confirmation |
+| US08 | Tags refusés en anonyme ; OK connecté |
+| Compte | `DELETE /api/account` efface user + fichiers |
+| US02 | Page `/d/:token` (E2E / manuel) |
+| US05–US06 | Historique + suppression (E2E / manuel) |
 
 ## Exécution
 
@@ -29,7 +32,6 @@ Couvrir le MVP (US01–US06) et les options livrées (US07–US10) avec :
 
 ```bash
 cd backend
-# Docker Desktop requis (Testcontainers)
 ./mvnw test
 ./mvnw test jacoco:report
 open target/site/jacoco/index.html   # macOS
@@ -39,44 +41,51 @@ open target/site/jacoco/index.html   # macOS
 
 ```bash
 cd frontend
-npm test
-# ou : npm run test:unit
+npm run test:unit
 ```
 
-### Frontend — E2E (Cypress)
+Note : Vitest est un starter. Priorité : JaCoCo back + Cypress.
 
-Back + front doivent tourner (ou preview) :
+### Frontend — E2E
 
 ```bash
-# terminal 1
-cd backend && ./mvnw spring-boot:run
-
-# terminal 2
-cd frontend && npm run dev
-# adapter cypress.config baseUrl si besoin (5173 en dev)
-
+# back + front démarrés
 cd frontend && npx cypress run --e2e --config baseUrl=http://localhost:5173
 ```
 
-Ou le script projet :
+## Scénarios E2E
+
+### Titre (`cypress/e2e/example.cy.ts`)
+
+1. Accueil affiche le titre  
+
+### Smoke (`cypress/e2e/mvp.cy.ts`)
+
+2. Accueil + CTA upload anonyme  
+3. Se connecter → Créer un compte → retour login  
+4. `/d/:token` invalide → erreur  
+
+### Métier (`cypress/e2e/parcours.cy.ts`)
+
+5. Inscription → Mon espace  
+6. Login mauvais mdp → message d’erreur  
+7. Upload anonyme + mdp fichier → téléchargement protégé  
+8. Upload `.exe` → refus  
 
 ```bash
-cd frontend && npm run test:e2e:dev
+# back :8080 + front :5173
+cd frontend
+npx cypress run --e2e --config baseUrl=http://localhost:5173
 ```
 
-## Scénarios E2E critiques
+Dernière run locale (2026-12-23) : **8/8** OK.
 
-1. Accueil affiche le titre et le CTA d’upload anonyme  
-2. Navigation vers inscription / connexion  
-3. Page téléchargement `/d/:token` affiche un état d’erreur pour un token invalide  
+## Couverture
 
-## Capture de couverture
+Dernière mesure (2026-12-23) : **93 %** instructions JaCoCo (2560/2743, ≥ 70 % OK). 60 tests, 0 échec. Capture : `docs/jacoco-coverage.png`.
 
-Dernière mesure (unit + `DatashareBackendApplicationTests`) : **~94–95 %** instructions (JaCoCo UI **94 %**, 87 missed / 1735), branches **83 %** — seuil ≥ 70 % OK.
+## Clone / secrets
 
-```bash
-cd backend && ./mvnw test
-# rapport : target/site/jacoco/index.html
-```
+`./mvnw test` n’a pas besoin de `backend/.env`. Le test de contexte active le profil `test` et lit `backend/src/test/resources/application-test.yml` : secret JWT factice et mot de passe BDD factice. Testcontainers fournit la vraie base Postgres.
 
-Capture : [`docs/jacoco-coverage.png`](docs/jacoco-coverage.png)
+`backend/.env` reste obligatoire pour **lancer** l’API (`./mvnw spring-boot:run`). Partir de `.env.example`.

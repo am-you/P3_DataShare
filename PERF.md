@@ -2,75 +2,45 @@
 
 ## Objectif
 
-Mesurer un endpoint critique côté API et fixer un budget front raisonnable pour le MVP.
+Mesurer des endpoints API utiles (pas seulement le health) et garder un budget front raisonnable.
 
-## Backend — k6 sur un endpoint critique
+## Backend — k6
 
-Endpoint retenu : **`GET /actuator/health`** (disponibilité) et, en démo connectée, **`GET /api/files`** (JWT).
-
-### Script exemple (`docs/k6-health.js`)
-
-```javascript
-import http from 'k6/http'
-import { check, sleep } from 'k6'
-
-export const options = {
-  vus: 10,
-  duration: '30s',
-  thresholds: {
-    http_req_duration: ['p(95)<500'],
-    http_req_failed: ['rate<0.01'],
-  },
-}
-
-export default function () {
-  const res = http.get('http://localhost:8080/actuator/health')
-  check(res, { 'status 200': (r) => r.status === 200 })
-  sleep(0.5)
-}
-```
+| Script | Cible | Charge | Preuve |
+|--------|--------|--------|--------|
+| `docs/k6-health.js` | `GET /actuator/health` | 10 VU × 30 s | `docs/k6-health-summary.txt` — p95 **12,8 ms** |
+| `docs/k6-files.js` | `GET /api/files` (JWT) | 10 VU × 30 s | `docs/k6-files-summary.txt` — p95 **26 ms** |
+| `docs/k6-upload.js` | `POST /api/files` (anonyme) | 5 VU × 20 s | `docs/k6-upload-summary.txt` — p95 **18 ms** |
 
 ### Exécution
 
 ```bash
+# API + Postgres démarrés
 k6 run docs/k6-health.js
+k6 run docs/k6-files.js
+k6 run docs/k6-upload.js
 ```
 
-### Interprétation
+Seuils locaux : health/files p95 < 1 s ; upload petit fichier p95 < 2 s ; erreurs < 1–5 %.
 
-- **p95 < 500 ms** sur health en local = machine / JVM OK pour la démo.  
-- Sur `GET /api/files`, la latence dépend de Postgres et du volume de fichiers ; viser p95 < 1 s en local avec peu de données.  
-- Si les seuils cassent : vérifier Docker Postgres, charge CPU, logs Spring.
+### Lecture
 
-Joindre une capture ou le résumé k6 dans `docs/`.
+- Health = machine / JVM OK  
+- `/api/files` = Postgres + auth  
+- Upload = multipart + écriture disque  
 
-### Résultat daté (`docs/k6-health-summary.txt`)
+## Front
 
-- 10 VUs × 30 s sur `GET /actuator/health`  
-- **590/590 checks 200**, erreurs HTTP **0 %**  
-- **p95 = 12,81 ms** (seuil `< 500 ms` OK)
-
-## Front — budget de performance
-
-| Métrique | Budget MVP | Mesure datée |
-|----------|------------|--------------|
-| Bundle JS principal (gzip) | < ~300 Ko idéalement | **65,7 Ko** (`index-*.js`) |
-| Lighthouse Performance (desktop) | ≥ 80 indicatif | **100** — `docs/lighthouse-summary.txt` + HTML |
-| LCP / page accueil | < 2,5 s en local | **330 ms** |
+| Métrique | Budget | Mesure |
+|----------|--------|--------|
+| Bundle JS (gzip) | < ~300 Ko | ~66 Ko |
+| Lighthouse Perf (desktop) | ≥ 80 | **100** — `docs/lighthouse-summary.txt` |
 
 ```bash
-cd frontend
-npm run build
-npm run preview
-# puis Lighthouse sur http://localhost:4173
+cd frontend && npm run build && npm run preview
+# Lighthouse sur http://localhost:4173
 ```
-
-## Métriques suivies
-
-- Temps de réponse API (k6 / Actuator metrics)  
-- Taille max upload (contrainte métier 1 Go — hors perf interactive)  
-- Taille des assets front après build  
 
 ## Notes
 
-Le streaming de téléchargement (`POST /api/download/{token}`) doit rester en flux (pas charger tout le fichier en mémoire) — déjà le cas via `StorageService.open`.
+Le téléchargement streame le fichier (`StorageService.open`) — pas tout en mémoire.

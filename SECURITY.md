@@ -2,7 +2,7 @@
 
 ## Périmètre
 
-Scan basique des dépendances front (npm) et revue des choix de sécurité du MVP.
+Scan npm front + choix de sécurité de l’app.
 
 ## Scan npm
 
@@ -12,42 +12,44 @@ npm audit --omit=dev
 npm audit
 ```
 
-### Analyse succincte
+### Résultat (`docs/npm-audit.txt`) — 2026-12-13
 
-- Traiter en priorité les **critical / high** qui touchent le runtime navigateur.  
-- `npm audit fix` sans `--force` en premier ; `--force` seulement après lecture des breaking changes.  
-- Re-scanner après chaque montée de version majeure.
+- Full tree : **0** vulnérabilité  
+- Runtime (`--omit=dev`) : **0** vulnérabilité  
+- Cleanup : `@vue/test-utils` ^2.6 + overrides `glob` / `minimatch`  
 
-### Résultat daté (`docs/npm-audit.txt`)
-
-- **Runtime (`--omit=dev`) : 0 vulnérabilité.**  
-- Après `npm audit fix` : 5 moderate restantes, toutes en chaîne **dev** (`@vue/test-utils` → `js-beautify` → `glob`/`minimatch`).  
-- `npm audit fix --force` non appliqué (downgrade breaking de `@vue/test-utils`). Acceptable pour le MVP : hors bundle prod.
-
-## Décisions de sécurité (MVP)
+## Décisions de sécurité
 
 | Sujet | Choix | Pourquoi |
 |-------|--------|----------|
-| Mots de passe comptes | BCrypt | US03 — hash + sel, pas de clair |
-| Mots de passe fichiers | BCrypt, jamais renvoyé | US09 |
-| Session API | JWT HS256, secret via `.env` | US04 ; secret hors git |
-| Upload | Taille max 1 Go, extensions dangereuses refusées | US01 |
-| Stockage | Nom aléatoire (`storage_key`), pas le nom d’origine | limite path traversal / enumeration |
-| Suppression d’autrui | HTTP 404 | ne pas confirmer l’existence |
-| Mot de passe download | Corps POST, pas l’URL | évite logs / historique navigateur |
-| Secrets | `backend/.env` gitignored | `.env.example` seulement |
-| Actuator | health/info/metrics en local | à restreindre hors localhost en prod |
-| Postgres | port publié ; préférer `127.0.0.1` en durcissement | réduit l’exposition LAN |
+| Mots de passe comptes / fichiers | BCrypt | Pas de clair en base |
+| Session API | JWT (secret dans `.env`) | API sans session serveur |
+| JWT côté navigateur | `sessionStorage` | Effacé à la fermeture de l’onglet |
+| Upload | Max 1 Go | Limite métier |
+| Extensions | Liste élargie + double extension refusée | Ex. `.exe`, `.sh`, `photo.jpg.exe` |
+| Contenu fichier | Magic bytes + shebang (`FileContentGuard`) | Refuse MZ/ELF/Mach-O et tout script `#!` même renommé en `.txt` |
+| Stockage | Nom aléatoire (`storage_key`) | Moins de path traversal |
+| Suppression d’autrui | HTTP 404 | Ne pas confirmer l’existence |
+| Mot de passe download | Corps POST | Pas dans l’URL / logs |
+| Compte | `DELETE /api/account` | Efface fichiers + user |
+| Infos utilisateur | Page `/donnees` | Finalité, durée, droits |
+| Secrets | `.env` gitignored | `.env.example` seulement |
 
-## Non-objectifs MVP
+## Ce qui n’est pas fait (limites)
 
-- Confirmation email, reset password, OAuth2  
-- Scan antivirus des binaires uploadés  
-- WAF / rate limiting (à prévoir en durcissement)
+- Pas d’**antivirus** sur les fichiers (piste d’amélioration)  
+- Pas de CSP / rate limit  
+- Pas de confirmation email / OAuth  
+- **Trivy** non exécuté : l’API tourne sur la machine, seule Postgres est en Docker. Il n’y a pas d’image applicative à scanner. Les dépendances front sont couvertes par `npm audit` (0).  
 
-## Actions recommandées
+## Pistes
 
-1. `npm audit` + corriger le possible sans casser le build  
-2. Vérifier que `.env` n’est pas dans git (`git status`)  
-3. JWT_SECRET ≥ 32 caractères aléatoires  
-4. Ne pas exposer Actuator ni Postgres hors machine de démo
+1. Ajouter un **scan antivirus** à l’upload (ClamAV ou service cloud)  
+2. Rate limit + CSP en prod  
+3. Restreindre Actuator / Postgres hors machine de démo  
+
+## Actions courantes
+
+1. Relancer `npm audit` après une montée de deps  
+2. Vérifier que `.env` n’est pas dans git  
+3. JWT_SECRET long et aléatoire  
