@@ -36,7 +36,7 @@ async function onSubmit() {
             Mot de passe
             <input v-model="password" type="password" autocomplete="current-password" required />
           </label>
-          <p v-if="auth.error" class="ds-error">{{ auth.error }}</p>
+          <p v-if="auth.error" class="ds-error" role="alert">{{ auth.error }}</p>
           <p class="switch">
             <RouterLink to="/register">Créer un compte</RouterLink>
           </p>

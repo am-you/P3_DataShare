@@ -52,7 +52,7 @@ async function onSubmit() {
             Vérification du mot de passe
             <input v-model="passwordConfirm" type="password" autocomplete="new-password" required />
           </label>
-          <p v-if="localError || auth.error" class="ds-error">{{ localError || auth.error }}</p>
+          <p v-if="localError || auth.error" class="ds-error" role="alert">{{ localError || auth.error }}</p>
           <p class="switch">
             <RouterLink to="/login">J'ai déjà un compte</RouterLink>
           </p>

@@ -1,14 +1,18 @@
 <script setup lang="ts">
-withDefaults(
+import { computed } from 'vue'
+
+const props = withDefaults(
   defineProps<{
     tone?: 'info' | 'warning' | 'error'
   }>(),
   { tone: 'info' },
 )
+
+const liveRole = computed(() => (props.tone === 'error' ? 'alert' : 'status'))
 </script>
 
 <template>
-  <div class="callout" :class="`is-${tone}`" role="status">
+  <div class="callout" :class="`is-${tone}`" :role="liveRole">
     <span class="mark" aria-hidden="true">
       <template v-if="tone === 'info'">i</template>
       <template v-else-if="tone === 'warning'">!</template>

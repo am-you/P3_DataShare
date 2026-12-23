@@ -5,7 +5,7 @@
   --ds-grad-bottom: #ee7777;
   --ds-peach: #f6c4a8;
   --ds-peach-btn: #f3c2a3;
-  --ds-orange: #e87a55;
+  --ds-orange: #b84728;
   --ds-coral: #e67e6e;
   --ds-ink: #2d2926;
   --ds-ink-soft: #4a4542;
@@ -234,7 +234,7 @@ h2 {
   border-radius: 0.55rem;
   border: 1.5px solid transparent;
   background: var(--ds-peach-btn);
-  color: var(--ds-orange);
+  color: #7a3d2a;
   font-weight: 700;
   transform: none;
 }

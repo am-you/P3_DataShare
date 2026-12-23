@@ -19,4 +19,15 @@ describe('App', () => {
     await flushPromises()
     expect(wrapper.text()).toContain('Tu veux partager un fichier ?')
   })
+
+  it('affiche la page Données sans exiger une connexion', async () => {
+    router.push('/donnees')
+    await router.isReady()
+    const wrapper = mount(App, {
+      global: { plugins: [createPinia(), router] },
+    })
+    await flushPromises()
+    expect(wrapper.text()).toContain('Nous utilisons vos informations seulement pour faire fonctionner DataShare')
+    expect(router.currentRoute.value.name).toBe('privacy')
+  })
 })

@@ -270,7 +270,7 @@ async function confirmDeleteAccount() {
                 <span v-for="tag in file.tags" :key="tag" class="tag">{{ tag }}</span>
               </p>
               <p v-if="file.status === 'EXPIRED'" class="expired">
-                Ce fichier a expiré, il n'est plus stocké chez nous
+                Ce fichier a expiré. Le lien ne marche plus. Il reste sur le disque jusqu’à la purge quotidienne (03:00).
               </p>
             </div>
             <div class="row-actions">
