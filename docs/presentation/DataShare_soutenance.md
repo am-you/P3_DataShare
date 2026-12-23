@@ -112,7 +112,7 @@ Spring API
 - JaCoCo **93 %** (≥ 70 %)
 - Cypress **8/8** (2026-12-23)
 - k6 : health + `/api/files` + upload
-- Monitoring : Actuator (health BDD + Prometheus) · compose Kuma / Grafana
+- Health Actuator : API + BDD
 - Lighthouse Perf 100 · npm audit **0**
 
 ---

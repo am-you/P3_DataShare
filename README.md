@@ -34,8 +34,7 @@ cd backend && ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
-Health : `curl -s http://localhost:8080/actuator/health`  
-Monitoring (Kuma / Prometheus) : voir [MAINTENANCE.md](MAINTENANCE.md#monitoring-prod-like-simple) · `docker-compose.monitoring.yml`
+Health : `curl -s http://localhost:8080/actuator/health`
 
 ## User Stories
 
@@ -54,7 +53,7 @@ Monitoring (Kuma / Prometheus) : voir [MAINTENANCE.md](MAINTENANCE.md#monitoring
 | [TESTING.md](TESTING.md) | Tests |
 | [SECURITY.md](SECURITY.md) | Sécurité (extensions, contenu, données) |
 | [PERF.md](PERF.md) | Performance |
-| [MAINTENANCE.md](MAINTENANCE.md) | Maintenance + monitoring Actuator / Kuma / Prometheus |
+| [MAINTENANCE.md](MAINTENANCE.md) | Maintenance |
 | [docs/presentation/](docs/presentation/) | Soutenance |
 
 Page utilisateur : `/donnees` (infos simples sur les données).
