@@ -5,6 +5,7 @@ import { api } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import UploadModal from '@/components/UploadModal.vue'
 import IconPlus from '@/components/icons/IconPlus.vue'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 
 type FileStatus = 'ACTIVE' | 'EXPIRED'
 type Tab = 'all' | 'active' | 'expired'
@@ -18,13 +19,14 @@ interface FileSummary {
   expiresAt: string
   status: FileStatus
   protected: boolean
-  downloadUrl: string
+  downloadUrl: string | null
   tags: string[]
 }
 
 const auth = useAuthStore()
 const router = useRouter()
-const tab = ref<Tab>('all')
+// Am.Yo : US06, seuls les fichiers non expirés sont affichés par défaut
+const tab = ref<Tab>('active')
 const tagFilter = ref('')
 const files = ref<FileSummary[]>([])
 const loading = ref(false)
@@ -35,6 +37,11 @@ const deleting = ref(false)
 const drawerOpen = ref(false)
 const pendingAccountDelete = ref(false)
 const deletingAccount = ref(false)
+const fileDialog = ref<HTMLElement | null>(null)
+const accountDialog = ref<HTMLElement | null>(null)
+
+useDialogFocus(fileDialog, () => pendingDelete.value !== null, cancelDelete)
+useDialogFocus(accountDialog, () => pendingAccountDelete.value, cancelDeleteAccount)
 
 const title = computed(() => {
   if (tab.value === 'active') return 'Fichiers actifs'
@@ -77,10 +84,7 @@ function logout() {
 }
 
 function openDownload(file: FileSummary) {
-  if (file.status === 'EXPIRED') {
-    return
-  }
-  const token = file.downloadUrl.split('/').pop()
+  const token = file.downloadUrl?.split('/').pop()
   if (token) {
     router.push({ name: 'download', params: { token } })
   }
@@ -177,7 +181,7 @@ async function confirmDeleteAccount() {
     <aside class="sidebar" aria-label="Navigation Mon espace">
       <RouterLink class="brand" to="/">DataShare</RouterLink>
       <nav class="side-nav">
-        <button type="button" class="side-link active" @click="setTab('all')">Mes fichiers</button>
+        <button type="button" class="side-link active" @click="setTab('active')">Mes fichiers</button>
         <button type="button" class="side-link danger-link" @click="askDeleteAccount">
           Supprimer mon compte
         </button>
@@ -194,7 +198,7 @@ async function confirmDeleteAccount() {
         <p class="brand">DataShare</p>
       </div>
       <nav class="side-nav">
-        <button type="button" class="side-link active" @click="setTab('all')">Mes fichiers</button>
+        <button type="button" class="side-link active" @click="setTab('active')">Mes fichiers</button>
         <button type="button" class="side-link danger-link" @click="askDeleteAccount">
           Supprimer mon compte
         </button>
@@ -270,7 +274,8 @@ async function confirmDeleteAccount() {
                 <span v-for="tag in file.tags" :key="tag" class="tag">{{ tag }}</span>
               </p>
               <p v-if="file.status === 'EXPIRED'" class="expired">
-                Ce fichier a expiré. Le lien ne marche plus. Il reste sur le disque jusqu’à la purge quotidienne (03:00).
+                Ce fichier a expiré : le lien ne marche plus. Le fichier est effacé du serveur la nuit
+                suivante, seule cette ligne reste dans votre historique.
               </p>
             </div>
             <div class="row-actions">
@@ -290,7 +295,15 @@ async function confirmDeleteAccount() {
       </main>
     </div>
 
-    <div v-if="pendingDelete" class="confirm" role="dialog" aria-modal="true">
+    <div
+      v-if="pendingDelete"
+      ref="fileDialog"
+      class="confirm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Supprimer le fichier"
+      tabindex="-1"
+    >
       <p>
         Supprimer définitivement <strong>{{ pendingDelete.name }}</strong> ? Cette action est
         irréversible.
@@ -303,11 +316,19 @@ async function confirmDeleteAccount() {
       </div>
     </div>
 
-    <div v-if="pendingAccountDelete" class="confirm" role="dialog" aria-modal="true">
+    <div
+      v-if="pendingAccountDelete"
+      ref="accountDialog"
+      class="confirm"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Supprimer mon compte"
+      tabindex="-1"
+    >
       <p>
-        Supprimer définitivement ton compte
+        Supprimer définitivement votre compte
         <strong v-if="auth.email">{{ auth.email }}</strong>
-        ? Tous tes fichiers seront effacés. Cette action est irréversible.
+        ? Tous vos fichiers seront effacés. Cette action est irréversible.
       </p>
       <div class="row-actions">
         <button

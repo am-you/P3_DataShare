@@ -17,7 +17,7 @@ describe('App', () => {
       global: { plugins: [createPinia(), router] },
     })
     await flushPromises()
-    expect(wrapper.text()).toContain('Tu veux partager un fichier ?')
+    expect(wrapper.text()).toContain('Vous voulez partager un fichier ?')
   })
 
   it('affiche la page Données sans exiger une connexion', async () => {

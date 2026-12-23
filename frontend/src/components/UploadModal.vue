@@ -4,8 +4,11 @@ import { api } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import TeleverserButton from '@/components/TeleverserButton.vue'
 import DsCallout from '@/components/DsCallout.vue'
+import { useDialogFocus } from '@/composables/useDialogFocus'
 
 const open = defineModel<boolean>('open', { required: true })
+const dialog = ref<HTMLElement | null>(null)
+useDialogFocus(dialog, () => open.value, close)
 
 const emit = defineEmits<{
   uploaded: [downloadUrl: string]
@@ -83,7 +86,7 @@ async function submit() {
   downloadUrl.value = null
   copied.value = false
   if (!file.value) {
-    error.value = 'Choisis un fichier avant de téléverser.'
+    error.value = 'Choisissez un fichier avant de téléverser.'
     return
   }
   if (file.value.size === 0) {
@@ -119,7 +122,7 @@ async function submit() {
     }
   }
   if (new Set(tags).size !== tags.length) {
-    error.value = 'Tag en double : retire les doublons avant d’envoyer.'
+    error.value = 'Tag en double : retirez les doublons avant d’envoyer.'
     return
   }
 
@@ -188,10 +191,25 @@ function readMessage(err: unknown): string {
 
 <template>
   <div v-if="open" class="backdrop" @click.self="close">
-    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="upload-title">
+    <section
+      ref="dialog"
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="upload-title"
+      tabindex="-1"
+    >
       <h2 id="upload-title">{{ downloadUrl ? 'Fichier(s) prêt(s)' : 'Ajouter un fichier' }}</h2>
 
-      <input ref="fileInput" class="sr-only" type="file" @change="onFileChange" />
+      <!-- Am.Yo : le bouton visible ouvre ce champ, il ne doit pas être atteint au clavier -->
+      <input
+        ref="fileInput"
+        class="sr-only"
+        type="file"
+        tabindex="-1"
+        aria-hidden="true"
+        @change="onFileChange"
+      />
 
       <template v-if="!downloadUrl">
         <div v-if="file" class="file-row">
@@ -247,7 +265,7 @@ function readMessage(err: unknown): string {
 
       <template v-else>
         <p class="success-copy">
-          Félicitations, ton fichier sera conservé chez nous pendant la durée choisie !
+          Félicitations, votre fichier sera conservé chez nous pendant la durée choisie !
         </p>
         <p class="link-box">{{ downloadUrl }}</p>
         <button type="button" class="btn-peach" @click="copyLink">
@@ -279,6 +297,10 @@ function readMessage(err: unknown): string {
   display: grid;
   gap: 0.9rem;
   animation: ds-rise 0.35s var(--ds-ease) both;
+}
+
+.modal:focus {
+  outline: none;
 }
 
 h2 {

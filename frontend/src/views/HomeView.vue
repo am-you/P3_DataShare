@@ -20,7 +20,7 @@ function openUpload() {
     <AppHeader />
 
     <main class="ds-main home">
-      <h1>Tu veux partager un fichier ?</h1>
+      <h1>Vous voulez partager un fichier ?</h1>
 
       <button
         type="button"

@@ -14,7 +14,8 @@ describe('DataShare — parcours métier', () => {
     cy.contains('a', 'Mon espace').should('be.visible')
     cy.contains('a', 'Mon espace').click()
     cy.url().should('include', '/files')
-    cy.contains('h1', /Mes fichiers|Fichiers/)
+    // Am.Yo : US06, seuls les fichiers non expirés sont affichés par défaut
+    cy.contains('h1', 'Fichiers actifs')
   })
 
   it('refuse une connexion avec un mauvais mot de passe', () => {
@@ -35,7 +36,7 @@ describe('DataShare — parcours métier', () => {
     cy.contains('Ajouter un fichier')
 
     cy.get('input[type="file"]').selectFile('cypress/fixtures/sample.txt', { force: true })
-    cy.get('input[type="password"]').clear().type(filePassword)
+    cy.get('input[type="password"]').type(filePassword)
     cy.contains('button', 'Téléverser').click()
 
     cy.wait('@upload').its('response.statusCode').should('eq', 201)
@@ -49,6 +50,7 @@ describe('DataShare — parcours métier', () => {
 
       cy.visit(`/d/${token}`)
       cy.contains('h1', /Télécharger/)
+      cy.contains('Type : TXT')
       cy.get('input[type="password"]').type(filePassword)
       cy.contains('button', 'Télécharger').click()
       cy.contains(/terminé|Télécharger à nouveau|Téléchargement/i, { timeout: 10000 })
