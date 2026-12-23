@@ -127,7 +127,7 @@ Toutes les erreurs ont le même format `{ status, error, message, timestamp }`, 
 | Accueil | `/` | « Vous voulez partager un fichier ? » (la maquette tutoie, l'application vouvoie partout) et le bouton cloud d'upload. Lien « Données » en bas. |
 | Connexion | `/login` | Email, mot de passe, lien « Créer un compte », bouton « Connexion ». |
 | Création de compte | `/register` | Email, mot de passe, vérification, lien « J'ai déjà un compte ». |
-| Ajouter un fichier | modale | Fichier (« Changer »), mdp optionnel, expiration, « Téléverser ». Puis lien + « Copier le lien ». |
+| Ajouter un fichier | modale | Fichier (« Changer »), mdp optionnel, expiration, « Upload », rappel « Taille max 1 Go ». Puis lien + « Copier le lien ». |
 | Mon espace | `/files` | Sidebar « Mes fichiers » + « Supprimer mon compte ». Onglets Tous / Actifs / Expiré, ouverts sur Actifs. « Supprimer » et « Accéder + ». |
 | Données | `/donnees` | Texte simple : pourquoi on garde l’email et les fichiers, 7 jours max, téléchargement de ses infos, suppression du compte. |
 | Télécharger un fichier | `/d/:token` | Nom, type (déduit de l'extension), taille, expiration, mdp si besoin, « Télécharger ». |

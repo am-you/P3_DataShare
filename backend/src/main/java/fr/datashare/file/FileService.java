@@ -64,7 +64,7 @@ public class FileService {
             List<String> tags) {
         if (file == null) {
             throw new BadRequestException(
-                    "Aucun fichier n'a été reçu. Choisissez un fichier avant de téléverser.");
+                    "Aucun fichier n'a été reçu. Choisissez un fichier avant l'upload.");
         }
         if (file.isEmpty() || file.getSize() == 0) {
             throw new BadRequestException(

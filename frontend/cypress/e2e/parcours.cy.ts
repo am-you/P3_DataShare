@@ -37,7 +37,7 @@ describe('DataShare — parcours métier', () => {
 
     cy.get('input[type="file"]').selectFile('cypress/fixtures/sample.txt', { force: true })
     cy.get('input[type="password"]').type(filePassword)
-    cy.contains('button', 'Téléverser').click()
+    cy.contains('button', 'Upload').click()
 
     cy.wait('@upload').its('response.statusCode').should('eq', 201)
     cy.contains(/Fichier\(s\) prêt|Copier le lien/i)
@@ -68,7 +68,7 @@ describe('DataShare — parcours métier', () => {
       },
       { force: true },
     )
-    cy.contains('button', 'Téléverser').click()
+    cy.contains('button', 'Upload').click()
     cy.contains(/non autoris|extension|interdit/i, { timeout: 8000 })
   })
 })

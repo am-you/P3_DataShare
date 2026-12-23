@@ -9,7 +9,7 @@ withDefaults(
     type?: 'button' | 'submit'
   }>(),
   {
-    label: 'Téléverser',
+    label: 'Upload',
     variant: 'peach',
     disabled: false,
     type: 'button',

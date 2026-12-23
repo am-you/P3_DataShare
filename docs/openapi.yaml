@@ -72,7 +72,7 @@ paths:
     # Am.Yo : US01 connecté ou US07 anonyme
     post:
       tags: [files]
-      summary: Téléverser un fichier
+      summary: Uploader un fichier
       requestBody:
         required: true
         content:

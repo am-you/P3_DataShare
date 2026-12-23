@@ -86,7 +86,7 @@ async function submit() {
   downloadUrl.value = null
   copied.value = false
   if (!file.value) {
-    error.value = 'Choisissez un fichier avant de téléverser.'
+    error.value = "Choisissez un fichier avant l'upload."
     return
   }
   if (file.value.size === 0) {
@@ -255,12 +255,9 @@ function readMessage(err: unknown): string {
           />
         </label>
 
-        <p class="hint">
-          Contrôle extension + contenu (backend). Ex. refusés : .exe, .bat, .sh, .js, .jar, .php…
-          Double extension refusée. Max 1&nbsp;Go.
-        </p>
+        <p class="hint">Taille max 1&nbsp;Go</p>
 
-        <TeleverserButton :disabled="loading" :label="loading ? 'Envoi…' : 'Téléverser'" @click="submit" />
+        <TeleverserButton :disabled="loading" :label="loading ? 'Envoi…' : 'Upload'" @click="submit" />
       </template>
 
       <template v-else>
