@@ -6,10 +6,10 @@ Couvrir US01–US10 avec :
 
 - tests unitaires backend (JUnit 5 + Mockito)
 - un test de contexte Spring + Testcontainers (PostgreSQL 16)
-- tests unitaires front (Vitest — starter, peu enrichi)
+- tests unitaires front (Vitest : accueil + page `/donnees`)
 - E2E Cypress (2–3 scénarios critiques)
 
-**Seuil couverture backend : 70 %** (JaCoCo). Capture : `docs/jacoco-coverage.png`.
+**Seuil couverture backend : 70 %** (JaCoCo). `./mvnw test` échoue si le ratio d’instructions passe sous 70 %. Capture : `docs/jacoco-coverage.png`.
 
 ## Critères (résumé)
 
@@ -22,7 +22,7 @@ Couvrir US01–US10 avec :
 | Contenu | Ex. octets MZ nommés `.pdf` → 415 |
 | US07 | Upload anonyme sans propriétaire |
 | US08 | Tags refusés en anonyme ; OK connecté |
-| Compte | `DELETE /api/account` efface user + fichiers |
+| Compte | `GET /api/account` exporte email + métadonnées ; `DELETE` efface user + fichiers |
 | US02 | Page `/d/:token` (E2E / manuel) |
 | US05–US06 | Historique + suppression (E2E / manuel) |
 
@@ -44,7 +44,7 @@ cd frontend
 npm run test:unit
 ```
 
-Note : Vitest est un starter. Priorité : JaCoCo back + Cypress.
+Note : Vitest couvre l’accueil et `/donnees`. Priorité : JaCoCo back + Cypress.
 
 ### Frontend — E2E
 
@@ -82,7 +82,7 @@ Dernière run locale (2026-12-23) : **8/8** OK.
 
 ## Couverture
 
-Dernière mesure (2026-12-23) : **93 %** instructions JaCoCo (2560/2743, ≥ 70 % OK). 60 tests, 0 échec. Capture : `docs/jacoco-coverage.png`.
+Dernière mesure (2026-12-23) : **93 %** instructions JaCoCo (2621/2811, ≥ 70 % OK). 61 tests, 0 échec. `./mvnw test` échoue sous 70 %. Capture : `docs/jacoco-coverage.png`.
 
 ## Clone / secrets
 
