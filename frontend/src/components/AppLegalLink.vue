@@ -1,7 +1,7 @@
 <template>
-  <p class="ds-legal">
+  <footer class="ds-legal">
     <RouterLink to="/donnees">Données</RouterLink>
-  </p>
+  </footer>
 </template>
 
 <style scoped>
@@ -16,13 +16,9 @@
 }
 
 .ds-legal a {
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--ds-ink);
   text-decoration: underline;
   text-underline-offset: 0.15em;
-}
-
-.ds-legal a:hover {
-  color: #fff;
 }
 
 @media (max-width: 640px) {

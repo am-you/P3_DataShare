@@ -9,7 +9,7 @@
   --ds-coral: #e67e6e;
   --ds-ink: #2d2926;
   --ds-ink-soft: #4a4542;
-  --ds-muted: #8a8582;
+  --ds-muted: #6b6663;
   --ds-card: #ffffff;
   --ds-panel: #f7f4f1;
   --ds-line: #e8e2dc;
@@ -281,7 +281,7 @@ h2 {
 }
 
 .ds-switch button.active {
-  background: var(--ds-coral);
+  background: var(--ds-orange);
   color: #fff;
 }
 

@@ -62,7 +62,7 @@ defineEmits<{
 
 .is-peach {
   background: var(--ds-peach-btn);
-  color: var(--ds-orange);
+  color: #7a3d2a;
 }
 
 .is-peach:hover:not(:disabled) {
