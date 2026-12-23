@@ -111,7 +111,8 @@ public class FileService {
                 UUID.randomUUID(),
                 owner == null ? null : owner.getId(),
                 originalName,
-                file.getContentType() == null ? "application/octet-stream" : file.getContentType(),
+                // Am.Yo : le MIME du navigateur n'est pas fiable, on stocke un type neutre
+                "application/octet-stream",
                 file.getSize(),
                 storageKey,
                 downloadToken,
