@@ -1,17 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AppHeader from '@/components/AppHeader.vue'
+import AppLegalLink from '@/components/AppLegalLink.vue'
+import IconCloudUpload from '@/components/icons/IconCloudUpload.vue'
 import UploadModal from '@/components/UploadModal.vue'
 
 const auth = useAuthStore()
-const router = useRouter()
 const showUpload = ref(false)
-
-function logout() {
-  auth.logout()
-  router.push('/')
-}
 
 // Am.Yo : US07 — jamais de redirection login pour l'upload
 function openUpload() {
@@ -20,72 +16,85 @@ function openUpload() {
 </script>
 
 <template>
-  <main>
-    <header>
-      <template v-if="auth.isAuthenticated">
-        <RouterLink to="/files">Mes fichiers</RouterLink>
-        <button type="button" @click="logout">Déconnexion</button>
-      </template>
-      <template v-else>
-        <RouterLink to="/login">Se connecter</RouterLink>
-        <RouterLink to="/register">Créer un compte</RouterLink>
-      </template>
-    </header>
+  <div class="ds-page">
+    <AppHeader />
 
-    <h1>Tu veux partager un fichier ?</h1>
-    <p class="lead">
-      Tu peux envoyer un fichier
-      <strong>sans compte</strong>
-      : tu reçois un lien de téléchargement. Connecte-toi seulement si tu veux un historique et des
-      tags.
-    </p>
+    <main class="ds-main home">
+      <h1>Tu veux partager un fichier ?</h1>
 
-    <div class="cta">
-      <button type="button" class="primary" @click="openUpload">
-        {{ auth.isAuthenticated ? 'Ajouter un fichier' : 'Partager un fichier (sans compte)' }}
+      <button
+        type="button"
+        class="cloud-cta"
+        @click="openUpload"
+      >
+        <span class="halo" aria-hidden="true" />
+        <span class="core" aria-hidden="true">
+          <IconCloudUpload class="cloud" />
+        </span>
+        <span class="sr-only">
+          {{ auth.isAuthenticated ? 'Ajouter un fichier' : 'Partager un fichier (sans compte)' }}
+        </span>
       </button>
-    </div>
+    </main>
 
+    <AppLegalLink />
     <UploadModal v-model:open="showUpload" />
-  </main>
+  </div>
 </template>
 
 <style scoped>
-header {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-  margin-bottom: 2rem;
-}
-.lead {
-  max-width: 36rem;
-  color: #333;
-}
-.cta {
-  margin-top: 1.5rem;
-}
-.primary {
-  font-size: 1.05rem;
-  padding: 0.6rem 1rem;
+.home {
+  text-align: center;
+  gap: 1.75rem;
 }
 
-@media (max-width: 640px) {
-  header {
-    justify-content: stretch;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-  header a,
-  header button {
-    display: block;
-    text-align: center;
-    padding: 0.55rem 0.75rem;
-  }
-  .cta .primary {
-    width: 100%;
-  }
+h1 {
+  color: var(--ds-ink);
+  max-width: 16rem;
+  margin: 0;
+  font-size: clamp(1.45rem, 3.8vw, 1.9rem);
+}
+
+.cloud-cta {
+  position: relative;
+  width: min(7.5rem, 38vw);
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  animation: ds-rise 0.55s var(--ds-ease) both;
+}
+
+.cloud-cta:hover {
+  transform: scale(1.04);
+}
+
+.halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(45, 41, 38, 0.22);
+}
+
+.core {
+  position: relative;
+  z-index: 1;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ds-ink);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(45, 41, 38, 0.28);
+}
+
+.cloud {
+  width: 1.85rem;
+  height: 1.85rem;
+  color: #fff;
 }
 </style>

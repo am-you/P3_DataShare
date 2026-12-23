@@ -2,6 +2,8 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import AppHeader from '@/components/AppHeader.vue'
+import AppLegalLink from '@/components/AppLegalLink.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -32,54 +34,57 @@ async function onSubmit() {
 </script>
 
 <template>
-  <main class="auth">
-    <h1>Créer un compte</h1>
-    <form @submit.prevent="onSubmit">
-      <label>
-        Email
-        <input v-model="email" type="email" autocomplete="username" required />
-      </label>
-      <label>
-        Mot de passe
-        <input v-model="password" type="password" autocomplete="new-password" required />
-      </label>
-      <label>
-        Vérification du mot de passe
-        <input v-model="passwordConfirm" type="password" autocomplete="new-password" required />
-      </label>
-      <p v-if="localError || auth.error" class="error">{{ localError || auth.error }}</p>
-      <button type="submit" :disabled="auth.loading">Créer mon compte</button>
-    </form>
-    <RouterLink to="/login">J'ai déjà un compte</RouterLink>
-  </main>
+  <div class="ds-page">
+    <AppHeader />
+    <main class="ds-main">
+      <section class="ds-card auth-card">
+        <h1>Créer un compte</h1>
+        <form @submit.prevent="onSubmit">
+          <label>
+            Email
+            <input v-model="email" type="email" autocomplete="username" required />
+          </label>
+          <label>
+            Mot de passe
+            <input v-model="password" type="password" autocomplete="new-password" required />
+          </label>
+          <label>
+            Vérification du mot de passe
+            <input v-model="passwordConfirm" type="password" autocomplete="new-password" required />
+          </label>
+          <p v-if="localError || auth.error" class="ds-error">{{ localError || auth.error }}</p>
+          <p class="switch">
+            <RouterLink to="/login">J'ai déjà un compte</RouterLink>
+          </p>
+          <button type="submit" class="btn-peach" :disabled="auth.loading">Créer mon compte</button>
+        </form>
+      </section>
+    </main>
+    <AppLegalLink />
+  </div>
 </template>
 
 <style scoped>
-.auth {
-  max-width: 24rem;
-  margin: 3rem auto;
+.auth-card {
   display: grid;
   gap: 1rem;
-}
-form {
-  display: grid;
-  gap: 0.75rem;
-}
-label {
-  display: grid;
-  gap: 0.25rem;
-}
-.error {
-  color: #b00020;
+  text-align: center;
 }
 
-@media (max-width: 640px) {
-  .auth {
-    margin: 1.25rem auto;
-    max-width: none;
-  }
-  button[type='submit'] {
-    width: 100%;
-  }
+form {
+  display: grid;
+  gap: 0.85rem;
+  text-align: left;
+}
+
+.switch {
+  margin: 0;
+  text-align: center;
+  font-size: 0.92rem;
+}
+
+.switch a {
+  font-weight: 600;
+  color: var(--ds-orange);
 }
 </style>

@@ -4,6 +4,7 @@ import LoginView from '@/views/LoginView.vue'
 import RegisterView from '@/views/RegisterView.vue'
 import DownloadView from '@/views/DownloadView.vue'
 import FilesView from '@/views/FilesView.vue'
+import PrivacyView from '@/views/PrivacyView.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
@@ -14,6 +15,7 @@ const router = createRouter({
     { path: '/register', name: 'register', component: RegisterView, meta: { guest: true } },
     { path: '/files', name: 'files', component: FilesView, meta: { requiresAuth: true } },
     { path: '/d/:token', name: 'download', component: DownloadView },
+    { path: '/donnees', name: 'privacy', component: PrivacyView },
   ],
 })
 
