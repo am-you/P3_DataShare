@@ -1,6 +1,7 @@
 package fr.datashare.file;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.time.Instant;
 import java.util.List;
@@ -17,4 +18,9 @@ public interface StoredFileRepository extends JpaRepository<StoredFile, UUID> {
 
     // Am.Yo : candidats à la purge quotidienne (US10)
     List<StoredFile> findByExpiresAtBeforeAndPurgedAtIsNull(Instant instant);
+
+    @Query("select coalesce(sum(f.sizeBytes), 0) from StoredFile f where f.purgedAt is null")
+    long sumActiveBytes();
+
+    long countByPurgedAtIsNull();
 }

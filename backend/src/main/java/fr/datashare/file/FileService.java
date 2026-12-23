@@ -30,12 +30,12 @@ import java.util.UUID;
 public class FileService {
 
     private static final long MAX_BYTES = 1L * 1024 * 1024 * 1024;
-    private static final Set<String> FORBIDDEN_EXTENSIONS = Set.of(
-            "exe", "bat", "cmd", "sh", "msi", "js", "vbs", "ps1", "jar");
 
     private final StoredFileRepository storedFileRepository;
     private final StorageService storageService;
     private final PasswordEncoder passwordEncoder;
+    private final FileContentGuard fileContentGuard;
+    private final FileMetrics fileMetrics;
     private final SecureRandom secureRandom = new SecureRandom();
     private final String frontUrl;
 
@@ -43,10 +43,14 @@ public class FileService {
             StoredFileRepository storedFileRepository,
             StorageService storageService,
             PasswordEncoder passwordEncoder,
+            FileContentGuard fileContentGuard,
+            FileMetrics fileMetrics,
             @Value("${datashare.front-url}") String frontUrl) {
         this.storedFileRepository = storedFileRepository;
         this.storageService = storageService;
         this.passwordEncoder = passwordEncoder;
+        this.fileContentGuard = fileContentGuard;
+        this.fileMetrics = fileMetrics;
         this.frontUrl = frontUrl.endsWith("/") ? frontUrl.substring(0, frontUrl.length() - 1) : frontUrl;
     }
 
@@ -66,11 +70,24 @@ public class FileService {
                     "Le fichier que vous essayez d'envoyer est vide (0 octet). Choisissez un autre fichier.");
         }
         if (file.getSize() > MAX_BYTES) {
+            fileMetrics.rejected("size");
             throw new PayloadTooLargeException("La taille des fichiers est limitée à 1 Go");
         }
 
         String originalName = file.getOriginalFilename() == null ? "fichier" : file.getOriginalFilename();
-        assertAllowedExtension(originalName);
+        try {
+            FileExtensionPolicy.assertAllowed(originalName);
+        } catch (UnsupportedMediaException ex) {
+            fileMetrics.rejected("extension");
+            throw ex;
+        }
+        try {
+            // Am.Yo : contrôle contenu (magic bytes) en plus de l'extension
+            fileContentGuard.assertSafeContent(file, originalName);
+        } catch (UnsupportedMediaException ex) {
+            fileMetrics.rejected("content");
+            throw ex;
+        }
 
         int days = expirationDays == null ? 7 : expirationDays;
         if (days < 1 || days > 7) {
@@ -105,6 +122,7 @@ public class FileService {
 
         storageService.store(storageKey, file);
         storedFileRepository.save(stored);
+        fileMetrics.accepted();
 
         return new UploadResponse(
                 stored.getId(),
@@ -153,6 +171,7 @@ public class FileService {
             storageService.delete(stored.getStorageKey());
             stored.markPurged(now);
         }
+        fileMetrics.purged(expired.size());
         return expired.size();
     }
 
@@ -190,7 +209,7 @@ public class FileService {
             return Set.of();
         }
         if (!authenticated) {
-            throw new BadRequestException("Les tags sont réservés aux utilisateurs connectés (US08).");
+            throw new BadRequestException("Les tags sont réservés aux utilisateurs connectés.");
         }
         Set<String> normalized = new LinkedHashSet<>();
         for (String raw : tags) {
@@ -209,24 +228,6 @@ public class FileService {
             }
         }
         return normalized;
-    }
-
-    private void assertAllowedExtension(String originalName) {
-        int dot = originalName.lastIndexOf('.');
-        if (dot < 0 || dot == originalName.length() - 1) {
-            return;
-        }
-        String ext = originalName.substring(dot + 1).toLowerCase(Locale.ROOT);
-        if (FORBIDDEN_EXTENSIONS.contains(ext)) {
-            String allowedList = FORBIDDEN_EXTENSIONS.stream()
-                    .sorted()
-                    .map(e -> "." + e)
-                    .reduce((a, b) -> a + ", " + b)
-                    .orElse("");
-            throw new UnsupportedMediaException(
-                    "Extension non autorisée : ." + ext
-                            + ". Extensions interdites : " + allowedList + ".");
-        }
     }
 
     // Am.Yo : token URL-safe, longueur fixe

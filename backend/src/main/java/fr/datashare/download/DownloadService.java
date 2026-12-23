@@ -4,6 +4,7 @@ import fr.datashare.common.GoneException;
 import fr.datashare.common.NotFoundException;
 import fr.datashare.common.UnauthorizedException;
 import fr.datashare.download.dto.DownloadInfo;
+import fr.datashare.file.FileMetrics;
 import fr.datashare.file.StoredFile;
 import fr.datashare.file.StoredFileRepository;
 import fr.datashare.storage.StorageService;
@@ -25,14 +26,17 @@ public class DownloadService {
     private final StoredFileRepository storedFileRepository;
     private final StorageService storageService;
     private final PasswordEncoder passwordEncoder;
+    private final FileMetrics fileMetrics;
 
     public DownloadService(
             StoredFileRepository storedFileRepository,
             StorageService storageService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            FileMetrics fileMetrics) {
         this.storedFileRepository = storedFileRepository;
         this.storageService = storageService;
         this.passwordEncoder = passwordEncoder;
+        this.fileMetrics = fileMetrics;
     }
 
     @Transactional(readOnly = true)
@@ -53,6 +57,7 @@ public class DownloadService {
 
         InputStream stream = storageService.open(file.getStorageKey());
         InputStreamResource body = new InputStreamResource(stream);
+        fileMetrics.downloaded();
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition(file.getOriginalName()))

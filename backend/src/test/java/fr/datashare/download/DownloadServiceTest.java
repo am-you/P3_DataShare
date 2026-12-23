@@ -3,8 +3,10 @@ package fr.datashare.download;
 import fr.datashare.common.GoneException;
 import fr.datashare.common.NotFoundException;
 import fr.datashare.common.UnauthorizedException;
+import fr.datashare.file.FileMetrics;
 import fr.datashare.file.StoredFile;
 import fr.datashare.file.StoredFileRepository;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import fr.datashare.storage.StorageService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,7 +41,11 @@ class DownloadServiceTest {
 
     @BeforeEach
     void setUp() {
-        downloadService = new DownloadService(storedFileRepository, storageService, passwordEncoder);
+        downloadService = new DownloadService(
+                storedFileRepository,
+                storageService,
+                passwordEncoder,
+                new FileMetrics(new SimpleMeterRegistry(), storedFileRepository));
     }
 
     @Test

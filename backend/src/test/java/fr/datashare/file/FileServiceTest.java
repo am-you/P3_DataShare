@@ -12,6 +12,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
@@ -46,7 +47,12 @@ class FileServiceTest {
     @BeforeEach
     void setUp() {
         fileService = new FileService(
-                storedFileRepository, storageService, passwordEncoder, "http://localhost:5173/");
+                storedFileRepository,
+                storageService,
+                passwordEncoder,
+                new FileContentGuard(),
+                new FileMetrics(new SimpleMeterRegistry(), storedFileRepository),
+                "http://localhost:5173/");
         owner = new User(UUID.randomUUID(), "a@b.c", "hash", Instant.now());
     }
 
@@ -92,8 +98,7 @@ class FileServiceTest {
 
         assertThatThrownBy(() -> fileService.upload(null, exe, null, 7, List.of()))
                 .isInstanceOf(UnsupportedMediaException.class)
-                .hasMessageContaining(".exe")
-                .hasMessageContaining("Extensions interdites");
+                .hasMessage("Extension non autorisée.");
     }
 
     @Test
