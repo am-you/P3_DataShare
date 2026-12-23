@@ -30,8 +30,18 @@ datashare:
     expiration-seconds: ${JWT_EXPIRATION_SECONDS:86400}
   front-url: ${FRONT_URL:http://localhost:5173}
 
+# Am.Yo : monitoring local / prod-like — health (dont BDD), metrics, prometheus
 management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  health:
+    db:
+      enabled: true
+  metrics:
+    tags:
+      application: ${spring.application.name}
