@@ -1,0 +1,11 @@
+# k6 — GET /api/files (JWT) — 2026-12-13
+
+script: docs/k6-files.js
+setup: register + login → Bearer token
+load: 10 VUs × 30 s
+
+Résultats:
+- checks: 100 % (register 201, login 200, files 200)
+- http_req_failed: 0 %
+- p95 durée: 26.04 ms (seuil < 1000 ms OK)
+- http_reqs: 592

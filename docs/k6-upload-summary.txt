@@ -1,0 +1,10 @@
+# k6 — POST /api/files (upload anonyme) — 2026-12-13
+
+script: docs/k6-upload.js
+load: 5 VUs × 20 s, petit fichier texte
+
+Résultats:
+- checks: 100 % (upload 201 + downloadUrl)
+- http_req_failed: 0 %
+- p95 durée: 18.2 ms (seuil < 2000 ms OK)
+- http_reqs: 125
