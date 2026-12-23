@@ -12,7 +12,7 @@ npm audit --omit=dev
 npm audit
 ```
 
-### Résultat (`docs/npm-audit.txt`) — 2026-12-13
+### Résultat (`docs/npm-audit.txt`) — 2026-12-23
 
 - Full tree : **0** vulnérabilité  
 - Runtime (`--omit=dev`) : **0** vulnérabilité  
@@ -28,11 +28,12 @@ npm audit
 | Upload | Max 1 Go | Limite métier |
 | Extensions | Liste élargie + double extension refusée | Ex. `.exe`, `.sh`, `photo.jpg.exe` |
 | Contenu fichier | Magic bytes + shebang (`FileContentGuard`) | Refuse MZ/ELF/Mach-O et tout script `#!` même renommé en `.txt` |
+| Type MIME | Toujours `application/octet-stream` | Le type annoncé par le navigateur n’est pas enregistré ni renvoyé |
 | Stockage | Nom aléatoire (`storage_key`) | Moins de path traversal |
 | Suppression d’autrui | HTTP 404 | Ne pas confirmer l’existence |
 | Mot de passe download | Corps POST | Pas dans l’URL / logs |
-| Compte | `DELETE /api/account` | Efface fichiers + user |
-| Infos utilisateur | Page `/donnees` | Finalité, durée, droits |
+| Compte | `GET` et `DELETE /api/account` | Export JSON, puis efface fichiers + user |
+| Infos utilisateur | Page `/donnees` | Pourquoi on traite les données, durée, export, suppression |
 | Secrets | `.env` gitignored | `.env.example` seulement |
 
 ## Ce qui n’est pas fait (limites)

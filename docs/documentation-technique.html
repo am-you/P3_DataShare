@@ -76,7 +76,7 @@ Controllers → Services → JPA / disque
   <tr><td>Fichiers</td><td>Disque local</td><td>Simple pour la démo</td></tr>
   <tr><td>Qualité</td><td>JUnit, JaCoCo, Cypress, k6, Lighthouse</td><td>Seuils OC</td></tr>
 </table>
-<p>Vitest présent en starter. Trivy non fait : pas d’image Docker de l’API, seulement Postgres.</p>
+<p>Vitest : accueil et page <code>/donnees</code>. Trivy non fait : pas d’image Docker de l’API, seulement Postgres.</p>
 
 <h2>5. Modèle de données</h2>
 <ul>
@@ -94,6 +94,7 @@ Controllers → Services → JPA / disque
   <tr><td>POST</td><td>/api/files</td><td>JWT optionnel</td></tr>
   <tr><td>GET</td><td>/api/files</td><td>JWT</td></tr>
   <tr><td>DELETE</td><td>/api/files/{id}</td><td>JWT (proprio)</td></tr>
+  <tr><td>GET</td><td>/api/account</td><td>JWT — export JSON (email + métadonnées)</td></tr>
   <tr><td>DELETE</td><td>/api/account</td><td>JWT — compte + fichiers</td></tr>
   <tr><td>GET/POST</td><td>/api/download/{token}</td><td>public</td></tr>
 </table>
@@ -108,7 +109,8 @@ Controllers → Services → JPA / disque
   <li>Contrôle du contenu (magic bytes) : refuse exécutable / script déguisé — <strong>pas un antivirus</strong></li>
   <li>Mdp download dans le corps POST</li>
   <li>Suppression d’autrui → 404</li>
-  <li>Page <code>/donnees</code> : infos simples (pourquoi, combien de temps, droits)</li>
+  <li>Type MIME stocké : toujours <code>application/octet-stream</code> (le type du navigateur n’est pas repris)</li>
+  <li>Page <code>/donnees</code> : texte simple pour l’utilisateur. Base légale : exécution du service demandé (compte + partage). Durée 7 jours, export JSON, suppression du compte</li>
   <li>npm audit : <strong>0</strong> vulnérabilité (<code>docs/npm-audit.txt</code>)</li>
 </ul>
 <p>Voir <code>SECURITY.md</code>.</p>
@@ -116,10 +118,11 @@ Controllers → Services → JPA / disque
 <h2>8. Qualité et tests</h2>
 <table>
   <tr><th>Indicateur</th><th>Résultat</th></tr>
-  <tr><td>JaCoCo</td><td>93 % (≥ 70 %)</td></tr>
+  <tr><td>JaCoCo</td><td>93 % (2621/2811, ≥ 70 % ; le build échoue sous 70 %)</td></tr>
+  <tr><td>JUnit</td><td>61 tests, 0 échec (2026-12-23)</td></tr>
   <tr><td>E2E</td><td>Cypress 8/8 le 2026-12-23 (titre + smoke + métier)</td></tr>
   <tr><td>k6</td><td>health + GET /api/files + upload — p95 bas</td></tr>
-  <tr><td>Lighthouse</td><td>Performance 100 (desktop)</td></tr>
+  <tr><td>Lighthouse</td><td>Performance 100 · accessibilité 100 sur accueil, connexion, inscription (desktop, 2026-12-23)</td></tr>
   <tr><td>npm audit</td><td>0</td></tr>
 </table>
 <p>Preuves dans <code>docs/</code>. Détail : <code>TESTING.md</code>, <code>PERF.md</code>, <code>MAINTENANCE.md</code>.</p>
@@ -149,10 +152,10 @@ cd frontend && npm install && npm run dev
 
 <h2>12. Limites et pistes</h2>
 <ul>
-  <li>Accessibilité partielle</li>
+  <li>Accessibilité : erreurs annoncées, contraste corrigé, Lighthouse a11y 100 sur 3 écrans. Pas de piège de focus dans la modale d’upload</li>
   <li>Pas de CSP / rate limit</li>
   <li>Pas d’antivirus à l’upload (contrôle extension + contenu seulement)</li>
-  <li>Trivy non fait (pas d’image Docker de l’API) · Vitest peu enrichi</li>
+  <li>Trivy non fait (pas d’image Docker de l’API) · Vitest : accueil + <code>/donnees</code></li>
 </ul>
 <p><strong>Pistes :</strong> antivirus à l’upload · S3 · OAuth · CSP / rate limit · Trivy · Vitest.</p>
 

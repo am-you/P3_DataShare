@@ -69,7 +69,7 @@ paths:
                 $ref: '#/components/schemas/Error'
 
   /api/files:
-    # Am.Yo : US01, dépôt d'un fichier par un utilisateur connecté
+    # Am.Yo : US01 connecté ou US07 anonyme
     post:
       tags: [files]
       summary: Téléverser un fichier
@@ -182,8 +182,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
-  # Am.Yo : suppression de compte + fichiers du propriétaire
+  # Am.Yo : export et suppression du compte
   /api/account:
+    get:
+      tags: [account]
+      summary: Exporter mes données
+      description: Email du compte et métadonnées des fichiers (pas le contenu binaire). JWT obligatoire.
+      responses:
+        '200':
+          description: Export JSON
+        '401':
+          $ref: '#/components/responses/Unauthorized'
     delete:
       tags: [account]
       summary: Supprimer mon compte
@@ -271,7 +280,7 @@ components:
           schema:
             $ref: '#/components/schemas/Error'
     Unauthorized:
-      description: JWT absent, invalide ou expiré
+      description: Connexion absente, invalide ou expirée
       content:
         application/json:
           schema:

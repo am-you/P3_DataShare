@@ -43,7 +43,7 @@ flowchart LR
   CRON --> SVC
 ```
 
-Le front appelle uniquement le back, et seul le back accède à la base et aux fichiers. `/api/auth/**` et `/api/download/**` sont publiques, le reste demande un JWT.
+Le front appelle uniquement le back, et seul le back accède à la base et aux fichiers. `/api/auth/**`, `/api/download/**` et `POST /api/files` sont publics (upload anonyme). Le reste demande un JWT. L’accueil `/` n’exige pas de connexion.
 
 Comme au P2, le back est découpé en controller / service / repository. Les controllers renvoient des DTO, jamais les entités JPA.
 
@@ -104,8 +104,9 @@ Le détail est dans [`docs/openapi.yaml`](openapi.yaml).
 | POST | `/api/auth/register` | public | US03 | 201, 400 si email invalide ou mot de passe < 8, 409 si email déjà pris |
 | POST | `/api/auth/login` | public | US04 | 200 `{ token, expiresIn, email }`, 401 si identifiants faux |
 | POST | `/api/files` | JWT optionnel | US01 / US07 | 201 `{ id, downloadUrl, expiresAt }`, 400, 413 si > 1 Go, 415 si extension ou contenu refusé |
-| GET | `/api/files?status=all\|active\|expired` | JWT | US05 | 200, fichiers de l'utilisateur connecté |
+| GET | `/api/files?status=all\|active\|expired&tag=` | JWT | US05 / US08 | 200, fichiers de l'utilisateur connecté, filtre tag optionnel |
 | DELETE | `/api/files/{id}` | JWT (propriétaire) | US06 | 204, 404 si inconnu ou fichier d'un autre |
+| GET | `/api/account` | JWT | — | 200, export JSON (email + métadonnées des fichiers) |
 | DELETE | `/api/account` | JWT | — | 204, supprime le compte et ses fichiers |
 | GET | `/api/download/{token}` | public | US02 | 200 infos du fichier, 404 lien invalide, 410 expiré |
 | POST | `/api/download/{token}` | public | US02 | 200 le fichier, 401 mauvais mot de passe, 404, 410 |
@@ -114,7 +115,7 @@ Le mot de passe d'un fichier protégé part dans le corps d'un POST et pas dans 
 
 Si quelqu'un essaie de supprimer le fichier d'un autre, il reçoit un 404 et pas un 403, pour ne pas lui confirmer que le fichier existe.
 
-À l'upload, on refuse les extensions dangereuses (y compris en double, ex. `photo.jpg.exe`) et on vérifie le début du fichier (magic bytes) pour bloquer un exécutable ou un script renommé. Ce n'est pas un antivirus : c'est une piste d'amélioration.
+À l'upload, on refuse les extensions dangereuses (y compris en double, ex. `photo.jpg.exe`) et on vérifie le début du fichier (magic bytes) pour bloquer un exécutable ou un script renommé. Le type MIME annoncé par le navigateur n'est pas repris : on stocke `application/octet-stream`. Ce n'est pas un antivirus : c'est une piste d'amélioration.
 
 Toutes les erreurs ont le même format `{ status, error, message, timestamp }`, ce qui permet au front d'afficher le message directement.
 
@@ -127,5 +128,5 @@ Toutes les erreurs ont le même format `{ status, error, message, timestamp }`, 
 | Création de compte | `/register` | Email, mot de passe, vérification, lien « J'ai déjà un compte ». |
 | Ajouter un fichier | modale | Fichier (« Changer »), mdp optionnel, expiration, « Téléverser ». Puis lien + « Copier le lien ». |
 | Mon espace | `/files` | Sidebar « Mes fichiers » + « Supprimer mon compte ». Onglets Tous / Actifs / Expiré. « Supprimer » et « Accéder + ». |
-| Données | `/donnees` | Texte simple : pourquoi on traite les données, durée max 7 jours, session, droit de supprimer le compte. |
+| Données | `/donnees` | Texte simple : pourquoi on garde l’email et les fichiers, 7 jours max, téléchargement de ses infos, suppression du compte. |
 | Télécharger un fichier | `/d/:token` | Nom, taille, expiration, mdp si besoin, « Télécharger ». |

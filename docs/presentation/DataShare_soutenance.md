@@ -37,7 +37,7 @@ Upload · download · auth · historique · suppression
 Anonyme · tags · mdp fichier · purge
 
 **En plus**  
-Suppression de compte · page `/donnees`
+Export et suppression de compte · page `/donnees`
 
 ---
 
@@ -101,7 +101,8 @@ Spring API
 - Extensions dangereuses + double extension
 - Contrôle contenu (magic bytes) — **pas un antivirus**
 - Suppression d’autrui → 404
-- Page `/donnees` : pourquoi, combien de temps, droits
+- Page `/donnees` : base légale, durée, export, suppression
+- Type MIME stocké : `application/octet-stream`
 
 → `SECURITY.md`
 
@@ -109,18 +110,19 @@ Spring API
 
 # Tests & qualité
 
-- JaCoCo **93 %** (≥ 70 %)
+- JaCoCo **93 %** (2621/2811, ≥ 70 % ; échec sous 70 %)
+- JUnit **61** tests · Vitest accueil + `/donnees`
 - Cypress **8/8** (2026-12-23)
 - k6 : health + `/api/files` + upload
 - Health Actuator : API + BDD
-- Lighthouse Perf 100 · npm audit **0**
+- Lighthouse Perf 100 · a11y 100 (accueil, login, inscription) · npm audit **0**
 
 ---
 
 # Limites & pistes
 
 **Limites**  
-a11y partielle · pas de CSP / rate limit · pas d’antivirus · Trivy non fait (pas d’image Docker de l’API) · Vitest léger
+pas de piège de focus dans la modale · pas de CSP / rate limit · pas d’antivirus · Trivy non fait (pas d’image Docker de l’API)
 
 **Pistes**  
 antivirus à l’upload · S3 · OAuth · CSP / rate limit · Trivy · Vitest

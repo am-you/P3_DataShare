@@ -56,7 +56,7 @@ Health : `curl -s http://localhost:8080/actuator/health`
 | [MAINTENANCE.md](MAINTENANCE.md) | Maintenance |
 | [docs/presentation/](docs/presentation/) | Soutenance |
 
-Page utilisateur : `/donnees` (infos simples sur les données).
+Page utilisateur : `/donnees` (pourquoi on garde les données, 7 jours max, téléchargement de ses infos, suppression du compte).
 
 ## Tests
 

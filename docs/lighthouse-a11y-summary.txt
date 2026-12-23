@@ -1,0 +1,13 @@
+Date: 2026-12-23
+URL base: http://127.0.0.1:4173
+Preset: desktop
+Category: accessibility
+
+Accueil / : 100
+Connexion /login : 100
+Inscription /register : 100
+
+Reports:
+docs/lighthouse-a11y-home.report.html
+docs/lighthouse-a11y-login.report.html
+docs/lighthouse-a11y-register.report.html
