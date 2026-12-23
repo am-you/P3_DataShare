@@ -33,7 +33,7 @@ class AuthControllerTest {
         RegisterRequest register = new RegisterRequest("u@example.com", "secret12");
         LoginRequest login = new LoginRequest("u@example.com", "secret12");
         UserResponse user = new UserResponse(UUID.randomUUID(), "u@example.com", java.time.Instant.now());
-        LoginResponse tokens = new LoginResponse("jwt", 3600);
+        LoginResponse tokens = new LoginResponse("jwt", 3600, "u@example.com");
 
         when(authService.register(register)).thenReturn(user);
         when(authService.login(login)).thenReturn(tokens);

@@ -78,6 +78,7 @@ class AuthServiceTest {
 
         assertThat(response.token()).isEqualTo("jwt-token");
         assertThat(response.expiresIn()).isEqualTo(3600L);
+        assertThat(response.email()).isEqualTo("user@example.com");
     }
 
     @Test

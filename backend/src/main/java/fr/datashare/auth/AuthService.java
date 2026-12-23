@@ -53,6 +53,6 @@ public class AuthService {
             throw new UnauthorizedException("Email ou mot de passe incorrect");
         }
         String token = jwtService.generateToken(user.getEmail());
-        return new LoginResponse(token, jwtService.getExpirationSeconds());
+        return new LoginResponse(token, jwtService.getExpirationSeconds(), user.getEmail());
     }
 }
